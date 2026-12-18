@@ -107,7 +107,7 @@ export const records: Wing[] = [
         title: "Vastram, Hackit for the Jacket",
         issuer: "Rishihood University",
         year: "2026",
-        image: "/exhibits/vastram-hackit-2026.webp",
+        image: "/exhibits/vastram-presenting-2026.webp",
         description:
           "At Rishihood's Hackit for the Jacket, team Vastram built a jacket brand from scratch focused on showcasing Indian artisans, working across product design, sourcing, pricing and market positioning. Devshri presented it on stage.",
         guide: "Vastram: Devshri's team built a jacket brand that showcases Indian artisans, from design to pitch.",
@@ -140,6 +140,7 @@ export const records: Wing[] = [
     title: "Competitions",
     intro: "Hackathons, chess, posters and speeches.",
     items: [
+      { id: "build-with-ai", title: "Build with AI: ABC Build-a-thon", issuer: "TECH YUVA with Google Developer Group Gurugram", year: "2026", image: "/exhibits/build-with-ai-2026.webp", description: "Took part in Build with AI: ABC (Anybody Can Code), an intensive 8-hour buildathon on problem solving and hands-on software development, at ThoughtWorks, Gurugram on 24 October 2026.", guide: "An 8-hour AI buildathon with Google Developer Group Gurugram, October 2026." },
       { id: "codesprint", title: "CodeSprint 2026, Grand Finale", issuer: "Elite Coders at UPES, Dehradun", year: "2026", image: "/exhibits/codesprint-2026.webp", description: "Team CRUSADERS was selected for the Grand Finale of CodeSprint 2026, held at UPES Dehradun on 22 November 2026. Certificate of Participation issued through Unstop.", guide: "CodeSprint 2026: Devshri's team made the Grand Finale at UPES Dehradun.", featured: true },
       { id: "chess", title: "Amar Ujala Junior Chess, final", issuer: "Amar Ujala", year: "2023", image: "/exhibits/amar-ujala-chess-2023.webp", description: "Played in the final of the Amar Ujala Junior Chess competition, October 2023.", guide: "Reached the final of a junior chess competition in 2023." },
       { id: "npcl", title: "Poster competition, appreciation", issuer: "NPCL", year: "2022", image: "/exhibits/npcl-poster-2022.webp", description: "Certificate of Appreciation for the poster competition during Quality Month, November 2022.", guide: "A poster competition, November 2022." },
