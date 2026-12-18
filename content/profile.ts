@@ -108,8 +108,9 @@ export const records: Wing[] = [
   {
     id: "competitions",
     title: "Competitions",
-    intro: "Chess, posters, speeches and values.",
+    intro: "Hackathons, chess, posters and speeches.",
     items: [
+      { id: "codesprint", title: "CodeSprint 2026, Grand Finale", issuer: "Elite Coders at UPES, Dehradun", year: "2026", image: "/exhibits/codesprint-2026.webp", description: "Team CRUSADERS was selected for the Grand Finale of CodeSprint 2026, held at UPES Dehradun on 22 November 2026. Certificate of Participation issued through Unstop.", guide: "CodeSprint 2026: Devshri's team made the Grand Finale at UPES Dehradun.", featured: true },
       { id: "chess", title: "Amar Ujala Junior Chess, final", issuer: "Amar Ujala", year: "2023", image: "/exhibits/amar-ujala-chess-2023.webp", description: "Played in the final of the Amar Ujala Junior Chess competition, October 2023.", guide: "Reached the final of a junior chess competition in 2023." },
       { id: "npcl", title: "Poster competition, appreciation", issuer: "NPCL", year: "2022", image: "/exhibits/npcl-poster-2022.webp", description: "Certificate of Appreciation for the poster competition during Quality Month, November 2022.", guide: "A poster competition, November 2022." },
       { id: "values", title: "Values of Life Contest, excellence", issuer: "Bhaktivedanta Academy for Culture and Education", year: "2016", image: "/exhibits/values-of-life-2016.webp", description: "Certificate of Excellence for the Values of Life Contest 2016, as a qualified candidate.", guide: "Qualified in the Values of Life Contest, 2016." },

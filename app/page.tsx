@@ -5,7 +5,7 @@ import Exhibit from "@/components/Exhibit";
 import { education, profile, records, rooms, skills, work } from "@/content/profile";
 
 const all = records.flatMap((w) => w.items);
-const highlights = ["worldquant-gold", "tug-of-war", "chess"].map((id) => all.find((i) => i.id === id)!).filter(Boolean);
+const highlights = ["worldquant-gold", "codesprint", "tug-of-war"].map((id) => all.find((i) => i.id === id)!).filter(Boolean);
 const counts: Record<string, string> = {
   "/about": `${education.length} schools`,
   "/work": `${work.length} roles`,
