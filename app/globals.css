@@ -225,7 +225,8 @@ main::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* The blob and its voice */
 .blob { position: fixed; left: 0; top: 0; z-index: 30; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
-.blob[data-mode="hero"] { z-index: 1; }
+/* On the front page the big blob sits above the text so it can be clicked; only its round shape catches clicks. */
+.blob[data-mode="hero"] { z-index: 3; clip-path: circle(40% at 50% 50%); }
 .blob canvas { width: 100%; height: 100%; display: block; }
 .blob[data-mode="dock"]::after { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 1.5px solid var(--led); animation: ping 2.6s ease-out infinite; pointer-events: none; }
 @keyframes ping { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
