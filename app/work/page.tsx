@@ -6,7 +6,7 @@ import { records, work } from "@/content/profile";
 
 export const metadata: Metadata = { title: "Work" };
 
-const ladder = records[0].items.filter((i) => i.id.startsWith("worldquant")).reverse();
+const ladder = records.find((w) => w.id === "achievements")!.items.filter((i) => i.id.startsWith("worldquant")).reverse();
 const job = work.find((w) => w.id === "worldquant")!;
 
 export default function Work() {
@@ -27,6 +27,9 @@ export default function Work() {
               <h2>{w.org}</h2>
               <p className="job-role">{w.role}</p>
               <p>{w.description}</p>
+              {"link" in w && w.link && (
+                <p><a className="inline-link" href={w.link.href} target="_blank" rel="noreferrer">{w.link.label}</a></p>
+              )}
             </li>
           ))}
           </ol>

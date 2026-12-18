@@ -11,6 +11,7 @@ export type Exhibit = {
   description: string;
   guide: string; // what the liquid guide says when you hover the card
   featured?: boolean;
+  link?: { label: string; href: string };
 };
 
 export type Wing = { id: string; title: string; intro: string; items: Exhibit[]; compact?: boolean };
@@ -50,6 +51,16 @@ export const work = [
     guide: "At East Vest, a young start-up, Devshri runs marketing as CMO and helps wherever needed.",
   },
   {
+    id: "founders-on-the-loose",
+    org: "E-Cell, Rishihood University",
+    role: "Organising team, Founders on the Loose",
+    when: "2026",
+    description:
+      "Part of the team that organised Founders on the Loose, an E-Cell event that brought together aspiring entrepreneurs at Rishihood University.",
+    guide: "Devshri helped organise Founders on the Loose for the campus E-Cell.",
+    link: { label: "Watch the event reel", href: "https://www.instagram.com/p/DhBCcDuyM0f/" },
+  },
+  {
     id: "freelance",
     org: "Freelance",
     role: "Design, web and more",
@@ -86,6 +97,25 @@ const wq = (medal: "gold" | "silver" | "bronze", word: string): Exhibit => ({
 });
 
 export const records: Wing[] = [
+  {
+    id: "projects",
+    title: "Projects",
+    intro: "Things built with a team, from idea to pitch.",
+    items: [
+      {
+        id: "vastram",
+        title: "Vastram, Hackit for the Jacket",
+        issuer: "Rishihood University",
+        year: "2026",
+        image: "/exhibits/vastram-hackit-2026.webp",
+        description:
+          "At Rishihood's Hackit for the Jacket, team Vastram built a jacket brand from scratch focused on showcasing Indian artisans, working across product design, sourcing, pricing and market positioning, then pitched it.",
+        guide: "Vastram: Devshri's team built a jacket brand that showcases Indian artisans, from design to pitch.",
+        featured: true,
+        link: { label: "See the university's post", href: "https://www.instagram.com/p/Dg7tU4Qnwyo/" },
+      },
+    ],
+  },
   {
     id: "achievements",
     title: "Achievements",

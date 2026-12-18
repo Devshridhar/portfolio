@@ -291,3 +291,4 @@ main::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
 .seen .intro, .intro[hidden] { display: none; }
+.inline-link { color: var(--led); font-weight: 600; }

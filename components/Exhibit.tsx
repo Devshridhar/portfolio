@@ -69,6 +69,7 @@ export default function Exhibit({ item, big = false }: { item: E; big?: boolean 
             <h2>{item.title}</h2>
             {(item.issuer || item.year) && <p className="viewer-meta">{[item.issuer, item.year].filter(Boolean).join(", ")}</p>}
             <p>{item.description}</p>
+            {item.link && <a className="inline-link" href={item.link.href} target="_blank" rel="noreferrer">{item.link.label}</a>}
             <button onClick={() => dlg.current?.close()}>Close</button>
           </div>
         </div>
