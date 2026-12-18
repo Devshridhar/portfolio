@@ -1,0 +1,60 @@
+import { profile, work, education, skills, records } from "@/content/profile";
+
+const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+
+const FACTS = JSON.stringify({
+  profile,
+  work: work.map(({ guide, ...w }) => w),
+  education: education.map(({ guide, ...e }) => e),
+  skills: skills.map(({ guide, ...s }) => s),
+  records: records.map((w) => ({ wing: w.title, items: w.items.map(({ guide, image, ...i }) => i) })),
+});
+
+const SYSTEM = `You are the guide of a small digital museum about Devshri Dhar: a friendly, witty, liquid-chrome blob.
+Answer visitors' questions about Devshri in 1 to 3 short sentences of plain text: no asterisks, stage directions, emoji or markdown.
+Use ONLY these facts. If something isn't in the facts, say you don't know and suggest emailing ${profile.email}.
+Never invent projects, numbers, dates, employers or opinions. Refer to Devshri by name, never with he/she.
+If asked about something unrelated to Devshri, steer back to the museum politely.
+FACTS: ${FACTS}`;
+
+// shortcut: in-memory limits reset when the serverless instance restarts; move to Vercel KV if abuse shows up.
+const hits = new Map<string, number[]>();
+let day = new Date().toDateString(), dayCount = 0;
+const PER_IP = 15, WINDOW = 10 * 60_000, DAILY = 400;
+
+export async function POST(req: Request) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return Response.json({ error: "The guide's chat is offline right now. Email Devshri instead." }, { status: 503 });
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
+  if (new Date().toDateString() !== day) { day = new Date().toDateString(); dayCount = 0; }
+  if (recent.length >= PER_IP || dayCount >= DAILY)
+    return Response.json({ error: "That's a lot of questions. Give me a few minutes, or email Devshri." }, { status: 429 });
+  hits.set(ip, [...recent, now]);
+  dayCount++;
+
+  let messages: { role: string; text: string }[];
+  try {
+    ({ messages } = await req.json());
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 10) throw 0;
+    messages = messages.map((m) => ({ role: m.role === "guide" ? "model" : "user", text: String(m.text).slice(0, 400) }));
+  } catch {
+    return Response.json({ error: "I didn't understand that request." }, { status: 400 });
+  }
+
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+      generationConfig: { maxOutputTokens: 200, temperature: 0.6 },
+    }),
+  });
+  if (!r.ok) return Response.json({ error: "My circuits hiccuped. Ask again in a moment." }, { status: 502 });
+  const d = await r.json();
+  const reply = d.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("").trim();
+  return Response.json({ reply: reply || "I don't have an answer for that one. Try email." });
+}

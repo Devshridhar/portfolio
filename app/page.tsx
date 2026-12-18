@@ -1,69 +1,68 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Room from "@/components/Room";
+import Title from "@/components/Title";
+import Link from "next/link";
+import Exhibit from "@/components/Exhibit";
+import { profile, records, rooms, work } from "@/content/profile";
+
+const featured = records.flatMap((w) => w.items).filter((i) => i.featured);
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <Room>
+      <section className="hero" data-a="hero" data-guide={`Hello. I'm the guide. Welcome to the museum of ${profile.name}.`}>
+        <h1 className="hero-name">{profile.name}</h1>
+        <p className="hero-roles">{profile.roles.join("  /  ")}</p>
+        <p className="hero-cue">Scroll to enter the museum</p>
+      </section>
+
+      <section className="room now">
+        <Title as="h2">Right now</Title>
+        <div className="now-list">
+          {work.slice(0, 2).map((w) => (
+            <Link key={w.id} href="/work" className="now-item" data-a="rise" data-guide={w.guide}>
+              <span className="now-role">{w.role}</span>
+              <span className="now-org">{w.org}</span>
+              <span className="now-when">{w.when}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="room">
+        <Title as="h2">Highlights</Title>
+        <p className="room-intro" data-a="rise">Two cases from the Records room. Click a case to open it.</p>
+        <div className="cases two">
+          {featured.map((f) => (
+            <Exhibit key={f.id} item={f} big />
+          ))}
+        </div>
+      </section>
+
+      <section className="gallery">
+        <h2 className="room-title gallery-title">The rooms</h2>
+        <div className="track" data-a="track">
+          {rooms.map((r, i) => (
+            <Link key={r.href} href={r.href} className="door" data-guide={r.line}>
+              <span className="door-n">{String(i + 1).padStart(2, "0")}</span>
+              <span className="door-t">{r.title}</span>
+              <span className="door-l">{r.line}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="room ask">
+        <Title as="h2">Say hello</Title>
+        <p className="room-intro" data-a="rise">{profile.goals}</p>
+        <div data-a="rise">
+          <a className="big-link" href={`mailto:${profile.email}`} data-guide="Email goes straight to Devshri.">
+            {profile.email}
+          </a>
+          <p className="ask-more">
+            Or ask the guide in the corner anything about Devshri. <Link href="/contact">All contact options</Link>
           </p>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </Room>
   );
 }

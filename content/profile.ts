@@ -1,0 +1,144 @@
+// Every fact on the site lives here. Edit this file to add or change anything;
+// no other file needs to change. Never add something Devshri hasn't confirmed.
+
+export type Exhibit = {
+  id: string;
+  title: string;
+  issuer?: string;
+  year?: string;
+  image?: string; // path under /public; leave out for no picture
+  medal?: "gold" | "silver" | "bronze";
+  description: string;
+  guide: string; // what the liquid guide says when you hover the card
+  featured?: boolean;
+};
+
+export type Wing = { id: string; title: string; intro: string; items: Exhibit[] };
+
+export const profile = {
+  name: "Devshri Dhar",
+  roles: ["B.Tech CS & AI student", "Web developer", "Web & UI/UX designer", "Freelancer"],
+  base: "Delhi, India",
+  email: "devshri23d@gmail.com",
+  contactFormUrl: "", // paste the Google Form link here when it's ready
+  links: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/devshri-dhar-70aab7293/" },
+    { label: "GitHub", href: "https://github.com/Devshridhar" },
+    { label: "Codeforces", href: "https://codeforces.com/profile/TojiFushiguro_DSD" },
+    { label: "LeetCode", href: "https://leetcode.com/u/TojiFushiguro_DSD/" },
+  ],
+  goals: "Looking for a full-time role first, then internships, then freelance work.",
+};
+
+export const work = [
+  {
+    id: "east-vest",
+    org: "East Vest",
+    role: "CMO",
+    when: "Now",
+    description:
+      "A start-up making Chanderi vests. Roles aren't fixed yet, so I cover marketing as CMO and pitch in wherever the start-up needs it.",
+    guide: "East Vest is Devshri's start-up work right now, as CMO.",
+  },
+  {
+    id: "worldquant",
+    org: "WorldQuant",
+    role: "Research Consultant, Expert level",
+    when: "Since October 2026",
+    description:
+      "Research consultant at Expert level. Before that, I reached Bronze, Silver and then Gold level in the WorldQuant Challenge.",
+    guide: "WorldQuant: Research Consultant at Expert level, since October.",
+  },
+  {
+    id: "freelance",
+    org: "Freelance",
+    role: "Design, web and more",
+    when: "Ongoing",
+    description: "Freelance work across several fields: selling designs, building websites and selling clothing.",
+    guide: "Freelance: designs, websites, even clothing.",
+  },
+];
+
+export const education = [
+  { id: "rishihood", school: "Rishihood University", detail: "B.Tech, Computer Science & AI", when: "Current", guide: "Rishihood University: B.Tech in CS and AI, in progress." },
+  { id: "nios", school: "NIOS", detail: "National Institute of Open Schooling", when: "Before university", guide: "NIOS came before university." },
+  { id: "st-josephs", school: "St. Joseph's School", detail: "Greater Noida", when: "School years", guide: "St. Joseph's School, Greater Noida." },
+];
+
+export const skills = [
+  { id: "python", name: "Python", note: "The language I use for research and problem solving.", guide: "Python is the core language." },
+  { id: "web-dev", name: "Web development", note: "I build websites, this one included.", guide: "This whole museum is a web development sample." },
+  { id: "web-design", name: "Web design", note: "I design sites that clients have paid for.", guide: "Web design: sold to freelance clients." },
+  { id: "ui-ux", name: "UI/UX", note: "Interfaces and flows, from layout to interaction.", guide: "UI and UX: how it looks and how it works." },
+];
+
+const wq = (medal: "gold" | "silver" | "bronze", word: string): Exhibit => ({
+  id: `worldquant-${medal}`,
+  title: `WorldQuant Challenge, ${word} level`,
+  issuer: "WorldQuant",
+  image: `/exhibits/worldquant-${medal}.webp`,
+  medal,
+  description: `Certificate of Accomplishment for reaching ${word} level in the WorldQuant Challenge.`,
+  guide: `${word} level in the WorldQuant Challenge.`,
+  featured: medal === "gold",
+});
+
+export const records: Wing[] = [
+  {
+    id: "achievements",
+    title: "Achievements",
+    intro: "Medals and levels reached.",
+    items: [
+      wq("gold", "Gold"),
+      {
+        id: "tug-of-war",
+        title: "Tug of war, gold medal",
+        medal: "gold",
+        description: "I won a gold medal in tug of war.",
+        guide: "A gold medal in tug of war. Strong team, stronger grip.",
+        featured: true,
+      },
+      wq("silver", "Silver"),
+      wq("bronze", "Bronze"),
+    ],
+  },
+  {
+    id: "olympiads",
+    title: "Olympiads and quizzes",
+    intro: "Science, maths and general knowledge.",
+    items: [
+      { id: "olympiad-science", title: "Orange Global Olympiad, Science", issuer: "Orange Education", year: "2019–20", image: "/exhibits/olympiad-science-2019.webp", description: "Took part in the Orange Global Olympiad 2019–20 in Science, school level, in Class 7.", guide: "The Science Olympiad, 2019–20." },
+      { id: "olympiad-maths", title: "Orange Global Olympiad, Mathematics", issuer: "Orange Education", year: "2019–20", image: "/exhibits/olympiad-maths-2019.webp", description: "Took part in the Orange Global Olympiad 2019–20 in Mathematics, school level, in Class 7.", guide: "The Maths Olympiad, same year." },
+      { id: "cbci", title: "CBCI Education MasterMinds quiz", issuer: "Catholic Bishops' Conference of India", year: "2018–19", image: "/exhibits/cbci-masterminds-2018.webp", description: "Took part in the CBCI Education MasterMinds quiz programme 2018–19, in Class 6.", guide: "A national quiz programme, 2018–19." },
+      { id: "byjus", title: "BYJU'S Scholarship Test", issuer: "BYJU'S", year: "2018", image: "/exhibits/byjus-scholarship-2018.webp", description: "Took part in the BYJU'S Scholarship Test on 1 July 2018.", guide: "The BYJU'S Scholarship Test, 2018." },
+    ],
+  },
+  {
+    id: "competitions",
+    title: "Competitions",
+    intro: "Chess, posters, speeches and values.",
+    items: [
+      { id: "chess", title: "Amar Ujala Junior Chess, final", issuer: "Amar Ujala", year: "2023", image: "/exhibits/amar-ujala-chess-2023.webp", description: "Played in the final of the Amar Ujala Junior Chess competition, October 2023.", guide: "Reached the final of a junior chess competition in 2023." },
+      { id: "npcl", title: "Poster competition, appreciation", issuer: "NPCL", year: "2022", image: "/exhibits/npcl-poster-2022.webp", description: "Certificate of Appreciation for the poster competition during Quality Month, November 2022.", guide: "A poster competition, November 2022." },
+      { id: "values", title: "Values of Life Contest, excellence", issuer: "Bhaktivedanta Academy for Culture and Education", year: "2016", image: "/exhibits/values-of-life-2016.webp", description: "Certificate of Excellence for the Values of Life Contest 2016, as a qualified candidate.", guide: "Qualified in the Values of Life Contest, 2016." },
+      { id: "speech", title: "Hindi / English speech competition", issuer: "Stellar MI Citihomes", image: "/exhibits/speech-competition.webp", description: "Took part in the Hindi/English speech competition held for the birth anniversary of Gandhi and Shastri.", guide: "An early speech competition." },
+    ],
+  },
+  {
+    id: "school",
+    title: "School honours",
+    intro: "Where it started.",
+    items: [
+      { id: "science-expo", title: "Science Expo, excellence", issuer: "Greatmen International School", year: "2013–14", image: "/exhibits/science-expo-2013.webp", description: "Certificate of Excellence for the Science Expo at the annual exhibition, 2013–14.", guide: "A Science Expo, 2013–14." },
+      { id: "yellow-day", title: "Yellow Day competition, third place", issuer: "Sri Sri Ravishankar Balmandir", year: "2013", image: "/exhibits/yellow-day-2013.webp", description: "Certificate for Excellence for third place in the Yellow Day competition.", guide: "Third place, very early on." },
+    ],
+  },
+];
+
+export const rooms = [
+  { href: "/about", title: "About", line: "Who I am and where I studied." },
+  { href: "/work", title: "Work", line: "East Vest, WorldQuant and freelance." },
+  { href: "/skills", title: "Skills", line: "What I build with." },
+  { href: "/records", title: "Records", line: "Every certificate and medal, in glass." },
+  { href: "/contact", title: "Contact", line: "How to reach me." },
+];
