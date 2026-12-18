@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { profile } from "@/content/profile";
-import { reducedMotion } from "./bus";
+import { intro, reducedMotion } from "./bus";
 
 // Wireframe blocks the cursors "build" (x, y, w, h in % of the screen).
 const BLOCKS = [
@@ -19,7 +19,8 @@ export default function Intro() {
     let seen = false;
     try { seen = sessionStorage.getItem("intro") === "1"; } catch {}
     const el = root.current!;
-    if (seen || reducedMotion()) { el.hidden = true; return; }
+    const done = () => { intro.done = true; window.dispatchEvent(new Event("intro:done")); };
+    if (seen || reducedMotion()) { el.hidden = true; const id = setTimeout(done, 400); return () => clearTimeout(id); }
 
     const cursors = gsap.utils.toArray<HTMLElement>(".ic", el);
     const blocks = gsap.utils.toArray<HTMLElement>(".ib", el);
@@ -28,7 +29,7 @@ export default function Intro() {
     const name = profile.name;
 
     const tl = gsap.timeline({
-      onComplete: () => { try { sessionStorage.setItem("intro", "1"); } catch {} el.hidden = true; },
+      onComplete: () => { try { sessionStorage.setItem("intro", "1"); } catch {} el.hidden = true; done(); },
     });
     tlRef.current = tl;
     cursors.forEach((c, i) => {
@@ -54,9 +55,7 @@ export default function Intro() {
       .to(cursors, { scale: 0, opacity: 0, duration: 0.2 }, 3.05)
       .to(el, { opacity: 0, duration: 0.45, ease: "power2.out" }, 3.1);
 
-    const skip = () => tl.progress(1);
-    window.addEventListener("keydown", skip, { once: true });
-    return () => { tl.kill(); window.removeEventListener("keydown", skip); };
+    return () => { tl.kill(); };
   }, []);
 
   return (

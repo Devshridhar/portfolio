@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import type { BlobMode } from "./bus";
-import { reducedMotion } from "./bus";
+import { onIntroDone, reducedMotion, say } from "./bus";
 
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
@@ -75,8 +75,9 @@ export default function Blob() {
 
     // Render at the size the blob is drawn, so the docked blob stays cheap.
     const fit = () => {
-      const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 1.5);
-      cv.width = Math.max(2, Math.round(r.width * dpr)); cv.height = Math.max(2, Math.round(r.height * dpr));
+      // offsetWidth ignores the pop-in scale, so the canvas never renders tiny.
+      const dpr = Math.min(devicePixelRatio, 1.5);
+      cv.width = Math.max(2, Math.round(el.offsetWidth * dpr)); cv.height = Math.max(2, Math.round(el.offsetHeight * dpr));
       gl.viewport(0, 0, cv.width, cv.height);
     };
 
@@ -96,6 +97,11 @@ export default function Blob() {
     };
     place("dock", true);
     fit();
+    gsap.set(el, { scale: 0 });
+    const offIntro = onIntroDone(() => {
+      gsap.to(el, { scale: 1, duration: still ? 0 : 1.6, ease: "elastic.out(1, 0.45)", delay: 0.2 });
+      setTimeout(() => say("Hi! I'm the guide of this museum. Click me and ask me anything about Devshri."), still ? 0 : 900);
+    });
 
     const onMode = (e: Event) => place((e as CustomEvent<BlobMode>).detail);
     const onSay = () => { state.talk = 1; };
@@ -130,6 +136,7 @@ export default function Blob() {
 
     return () => {
       cancelAnimationFrame(raf);
+      offIntro();
       window.removeEventListener("blob:mode", onMode);
       window.removeEventListener("guide:say", onSay);
       window.removeEventListener("guide:talking", onSay);

@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <Room>
       <section className="hero" data-a="hero" data-guide={`Hello. I'm the guide. Welcome to the museum of ${profile.name}.`}>
-        <h1 className="hero-name">{profile.name}</h1>
+        <Title as="h1" className="hero-name">{profile.name}</Title>
         <p className="hero-roles">{profile.roles.join("  /  ")}</p>
         <p className="hero-cue">Scroll to enter the museum</p>
       </section>
@@ -19,7 +19,7 @@ export default function Home() {
         <Title as="h2">Right now</Title>
         <div className="now-list">
           {work.slice(0, 2).map((w) => (
-            <Link key={w.id} href="/work" className="now-item" data-a="rise" data-guide={w.guide}>
+            <Link key={w.id} href="/work" className="now-item" data-a="wipe" data-guide={w.guide}>
               <span className="now-role">{w.role}</span>
               <span className="now-org">{w.org}</span>
               <span className="now-when">{w.when}</span>

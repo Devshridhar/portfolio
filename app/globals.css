@@ -52,11 +52,12 @@ main { position: relative; z-index: 2; }
 .lead.dim { color: var(--dim); }
 
 /* Home hero */
-.hero { height: 100svh; min-height: 560px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 18px; padding: 0 var(--pad) 8vh; }
+.hero { pointer-events: none; height: 100svh; min-height: 560px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 18px; padding: 0 var(--pad) 8vh; }
 .hero-name {
-  font-family: var(--f-d); font-size: clamp(44px, 10.5vw, 168px); line-height: .92; letter-spacing: -.02em;
-  position: relative; z-index: 3; mix-blend-mode: difference; max-width: 9ch;
+  font-family: var(--f-d); font-size: clamp(32px, 6vw, 96px); line-height: 1; letter-spacing: -.01em; margin: 0;
+  position: relative; z-index: 3; mix-blend-mode: difference; perspective: 700px;
 }
+.hero > * { pointer-events: auto; }
 .hero-roles { margin: 0; color: var(--dim); font-size: clamp(15px, 1.4vw, 18px); position: relative; z-index: 3; }
 .hero-cue { position: absolute; right: var(--pad); bottom: 8vh; margin: 0; font-size: 14px; color: var(--led); }
 .hero-cue::after { content: ""; display: inline-block; width: 1px; height: 28px; background: var(--led); margin-left: 12px; vertical-align: middle; animation: cue 1.8s ease-in-out infinite; transform-origin: top; }
@@ -85,8 +86,9 @@ main { position: relative; z-index: 2; }
   transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .8s, filter .8s;
   filter: brightness(.45) saturate(.4); overflow: hidden;
 }
-.case.big { grid-column: span 2; }
-@media (max-width: 760px) { .case.big { grid-column: auto; } }
+.case-wrap { display: grid; }
+.case-wrap.big { grid-column: span 2; }
+@media (max-width: 760px) { .case-wrap.big { grid-column: auto; } }
 .case:hover { transition: transform .12s linear, box-shadow .8s, filter .8s; }
 .case.lit { filter: none; box-shadow: 0 30px 60px -30px #000, 0 0 0 1px #9ff0d61f, inset 0 1px 0 #ffffff14; }
 .case::before { /* the LED strip along the top of the case */
@@ -202,13 +204,22 @@ main { position: relative; z-index: 2; }
 .blob { position: fixed; left: 0; top: 0; z-index: 30; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .blob[data-mode="hero"] { z-index: 1; cursor: default; }
 .blob canvas { width: 100%; height: 100%; display: block; }
+.blob[data-mode="hero"] { cursor: pointer; }
+.blob[data-mode="dock"]::after { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 1px solid var(--led); animation: ping 2.6s ease-out infinite; pointer-events: none; }
+@keyframes ping { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
 .blob.no-gl { background: radial-gradient(circle at 35% 30%, #fff, #8d9a9a 40%, #1c2b2c 75%); }
 .bubble {
   position: fixed; right: 150px; bottom: 60px; z-index: 31; margin: 0; max-width: min(320px, 60vw); padding: 12px 16px;
   background: #0c1719e6; border: 1px solid var(--edge); border-radius: 14px 14px 4px 14px; font-size: 15px; line-height: 1.45;
-  backdrop-filter: blur(8px); opacity: 0; translate: 0 10px; transition: opacity .3s, translate .3s; pointer-events: none;
+  backdrop-filter: blur(8px); opacity: 0; translate: 0 10px; transition: opacity .3s, translate .3s; pointer-events: none; cursor: pointer;
 }
-.bubble[data-on="true"][data-mode="dock"] { opacity: 1; translate: 0 0; }
+.bubble[data-on="true"] { opacity: 1; translate: 0 0; pointer-events: auto; }
+.bubble:hover { border-color: var(--led); }
+.bubble[data-mode="hero"] {
+  right: auto; bottom: auto; border-radius: 14px 14px 14px 4px; font-size: 16px; max-width: 280px;
+  left: calc(50% + min(22vw, 25vh, 225px)); top: calc(42vh - min(22vw, 25vh, 225px));
+}
+@media (max-width: 700px) { .bubble[data-mode="hero"] { left: 50%; translate: -50% 0; top: calc(42vh + min(31vw, 35vh) + 8px); } }
 @media (max-width: 640px) { .bubble { right: 108px; bottom: 40px; font-size: 14px; } }
 .chat {
   position: fixed; right: 24px; bottom: 150px; z-index: 35; width: min(380px, calc(100vw - 32px)); height: min(480px, 64vh);

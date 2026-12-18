@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 type Msg = { role: "user" | "guide"; text: string };
 
+const INVITE = "Psst. Click me to talk. Ask me anything about Devshri.";
+
 // The speech bubble beside the docked blob, plus the chat panel it opens.
 export default function Guide() {
   const [line, setLine] = useState("");
@@ -47,7 +49,9 @@ export default function Guide() {
       window.dispatchEvent(new Event("guide:talking"));
       if (i >= line.length) clearInterval(id);
     }, 22);
-    return () => clearInterval(id);
+    // After a while, remind visitors they can talk to the guide.
+    const back = setTimeout(() => { if (line !== INVITE) setLine(INVITE); }, 9000);
+    return () => { clearInterval(id); clearTimeout(back); };
   }, [line]);
 
   useEffect(() => {
@@ -84,7 +88,13 @@ export default function Guide() {
 
   return (
     <>
-      <p className="bubble" data-mode={mode} data-on={!!shown && !open} aria-live="polite">
+      <p
+        className="bubble"
+        data-mode={mode}
+        data-on={!!shown && !open}
+        aria-live="polite"
+        onClick={() => setOpen(true)}
+      >
         {shown}
       </p>
       {open && (

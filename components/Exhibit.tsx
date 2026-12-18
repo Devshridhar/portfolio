@@ -30,7 +30,7 @@ export default function Exhibit({ item, big = false }: { item: E; big?: boolean 
   };
 
   return (
-    <>
+    <div className={`case-wrap${big ? " big" : ""}`} data-a="case-in">
       <button
         ref={card}
         className={`case${big ? " big" : ""}`}
@@ -72,6 +72,6 @@ export default function Exhibit({ item, big = false }: { item: E; big?: boolean 
           </div>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }
