@@ -18,6 +18,7 @@ export function animateRoom(root: HTMLElement) {
   }
 
   let offIntro = () => {};
+  const narrow = window.matchMedia("(max-width: 700px)").matches;
   const ctx = gsap.context(() => {
     // Titles: letters tumble up into place, one after another.
     root.querySelectorAll<HTMLElement>('[data-a="title"]').forEach((el) => {
@@ -36,10 +37,10 @@ export function animateRoom(root: HTMLElement) {
 
     // Glass cases swing up from the floor as you scroll, then switch their light on.
     gsap.utils.toArray<HTMLElement>('[data-a="case-in"]').forEach((el) => {
-      gsap.fromTo(el, { rotateX: 38, y: 140, scale: 0.86, opacity: 0.15, transformPerspective: 1000, transformOrigin: "50% 100%" },
+      gsap.fromTo(el, { rotateX: narrow ? 0 : 30, y: narrow ? 60 : 110, scale: 0.92, opacity: 0.8, transformPerspective: 1000, transformOrigin: "50% 100%" },
         { rotateX: 0, y: 0, scale: 1, opacity: 1, ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "top 55%", scrub: 0.8 } });
-      ScrollTrigger.create({ trigger: el, start: "top 70%", once: true,
+          scrollTrigger: { trigger: el, start: "top bottom", end: "top 75%", scrub: 0.6 } });
+      ScrollTrigger.create({ trigger: el, start: "top 80%", once: true,
         onEnter: () => el.querySelector(".case")?.classList.add("lit") });
     });
     gsap.utils.toArray<HTMLElement>('[data-a="case"]').forEach((el, i) => {
@@ -69,7 +70,7 @@ export function animateRoom(root: HTMLElement) {
     );
 
     // Horizontal gallery: pin the section, scroll the track sideways, doors lean as they pass.
-    gsap.utils.toArray<HTMLElement>('[data-a="track"]').forEach((track) => {
+    if (!narrow) gsap.utils.toArray<HTMLElement>('[data-a="track"]').forEach((track) => {
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
       const move = gsap.to(track, { x: () => -dist(), ease: "none",
         scrollTrigger: { trigger: track.parentElement, start: "top top", end: () => `+=${dist() + window.innerHeight * 0.3}`,

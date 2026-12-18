@@ -8,7 +8,7 @@ const total = records.reduce((n, w) => n + w.items.length, 0);
 // What the archive reports while it powers up: all real counts from the content file.
 const LINES = [
   `Opening the archive of ${profile.name}`,
-  `${rooms.length + 1} rooms found`,
+  `${rooms.length} rooms found`,
   `${total} records restored`,
   "Guide online",
 ];
@@ -39,17 +39,17 @@ export default function Intro() {
     lines.forEach((ln, i) => {
       const text = ln.dataset.t!;
       tl.to({ n: 0 }, {
-        n: text.length, duration: 0.03 * text.length, ease: "none",
+        n: text.length, duration: 0.016 * text.length, ease: "none",
         onUpdate() { ln.textContent = text.slice(0, Math.round(this.targets()[0].n)); },
-      }, i === 0 ? 0.3 : ">0.08")
+      }, i === 0 ? 0.2 : ">0.04")
         .to(bar, { scaleX: (i + 1) / lines.length, duration: 0.35, ease: "power2.out" }, "<");
       tl.set(ln, { className: "bl ok" });
     });
     // Power on: the panel fades, the blast doors part, the hall lights up behind them.
-    tl.add(boot, "+=0.25")
+    tl.add(boot, "+=0.15")
       .to(el.querySelector(".bpanel"), { opacity: 0, y: -12, duration: 0.4, ease: "power2.in" }, "<")
-      .to(el.querySelectorAll(".bdoor"), { scaleY: 0, duration: 1.1, ease: "expo.inOut", stagger: 0.04 }, "<0.15")
-      .add(done, "+=0.6");
+      .to(el.querySelectorAll(".bdoor"), { scaleY: 0, duration: 0.9, ease: "expo.inOut", stagger: 0.04 }, "<0.15")
+      .add(done, "+=0.3");
     return () => { tl.kill(); };
   }, []);
 

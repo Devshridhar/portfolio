@@ -29,7 +29,7 @@ vec3 env(vec3 r){
   c += vec3(1.7)*smoothstep(.45,.85,r.y);                                    // big overhead soft box
   c += vec3(1.3)*smoothstep(.12,0.,abs(r.x-.62))*smoothstep(-.6,.7,r.y);     // tall strip, right
   c += vec3(.9)*smoothstep(.1,0.,abs(r.x+.7))*smoothstep(-.2,.7,r.y);       // tall strip, left
-  c += vec3(.62,.94,.84)*1.2*smoothstep(.55,1.,-r.x)*smoothstep(.3,-.5,r.y); // mint bounce (case LEDs)
+  c += vec3(.35,.72,1.)*1.1*smoothstep(.55,1.,-r.x)*smoothstep(.3,-.5,r.y);  // blue bounce (light rings)
   c *= mix(.22,1.,smoothstep(-.85,-.05,r.y));                                // dark floor
   return c;
 }

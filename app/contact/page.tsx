@@ -30,7 +30,7 @@ export default function Contact() {
           <li key={l.href} data-a="rise">
             <a href={l.href} target="_blank" rel="noreferrer" data-guide={`Devshri on ${l.label}.`}>
               <span>{l.label}</span>
-              <span className="profiles-url">{l.href.replace(/^https:\/\/(www\.)?/, "")}</span>
+              <span className="profiles-go">Open profile</span>
             </a>
           </li>
         ))}

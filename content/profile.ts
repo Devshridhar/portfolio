@@ -13,7 +13,7 @@ export type Exhibit = {
   featured?: boolean;
 };
 
-export type Wing = { id: string; title: string; intro: string; items: Exhibit[] };
+export type Wing = { id: string; title: string; intro: string; items: Exhibit[]; compact?: boolean };
 
 export const profile = {
   name: "Devshri Dhar",
@@ -32,22 +32,22 @@ export const profile = {
 
 export const work = [
   {
-    id: "east-vest",
-    org: "East Vest",
-    role: "CMO",
-    when: "Now",
-    description:
-      "A start-up making Chanderi vests. Roles aren't fixed yet, so I cover marketing as CMO and pitch in wherever the start-up needs it.",
-    guide: "East Vest is Devshri's start-up work right now, as CMO.",
-  },
-  {
     id: "worldquant",
     org: "WorldQuant",
     role: "Research Consultant, Expert level",
     when: "Since October 2026",
     description:
       "Research consultant at Expert level. Before that, I reached Bronze, Silver and then Gold level in the WorldQuant Challenge.",
-    guide: "WorldQuant: Research Consultant at Expert level, since October.",
+    guide: "WorldQuant took Devshri from Challenge competitor to Research Consultant, Expert level.",
+  },
+  {
+    id: "east-vest",
+    org: "East Vest",
+    role: "CMO",
+    when: "Now",
+    description:
+      "A start-up making Chanderi vests. Roles aren't fixed yet, so I cover marketing as CMO and pitch in wherever the start-up needs it.",
+    guide: "At East Vest, a young start-up, Devshri runs marketing as CMO and helps wherever needed.",
   },
   {
     id: "freelance",
@@ -79,7 +79,9 @@ const wq = (medal: "gold" | "silver" | "bronze", word: string): Exhibit => ({
   image: `/exhibits/worldquant-${medal}.webp`,
   medal,
   description: `Certificate of Accomplishment for reaching ${word} level in the WorldQuant Challenge.`,
-  guide: `${word} level in the WorldQuant Challenge.`,
+  guide: medal === "gold"
+    ? "Gold: the last level Devshri reached in the WorldQuant Challenge before becoming a Research Consultant there."
+    : `${word} level in the WorldQuant Challenge, one step on the way to Gold.`,
   featured: medal === "gold",
 });
 
@@ -90,27 +92,17 @@ export const records: Wing[] = [
     intro: "Medals and levels reached.",
     items: [
       wq("gold", "Gold"),
+      wq("silver", "Silver"),
+      wq("bronze", "Bronze"),
       {
         id: "tug-of-war",
         title: "Tug of war, gold medal",
+        issuer: "St. Joseph's School, Greater Noida",
+        image: "/exhibits/tug-of-war-medal.webp",
         medal: "gold",
         description: "I won a gold medal in tug of war.",
-        guide: "A gold medal in tug of war. Strong team, stronger grip.",
-        featured: true,
+        guide: "Gold in tug of war at St. Joseph's. Proof Devshri knows how to pull with a team.",
       },
-      wq("silver", "Silver"),
-      wq("bronze", "Bronze"),
-    ],
-  },
-  {
-    id: "olympiads",
-    title: "Olympiads and quizzes",
-    intro: "Science, maths and general knowledge.",
-    items: [
-      { id: "olympiad-science", title: "Orange Global Olympiad, Science", issuer: "Orange Education", year: "2019–20", image: "/exhibits/olympiad-science-2019.webp", description: "Took part in the Orange Global Olympiad 2019–20 in Science, school level, in Class 7.", guide: "The Science Olympiad, 2019–20." },
-      { id: "olympiad-maths", title: "Orange Global Olympiad, Mathematics", issuer: "Orange Education", year: "2019–20", image: "/exhibits/olympiad-maths-2019.webp", description: "Took part in the Orange Global Olympiad 2019–20 in Mathematics, school level, in Class 7.", guide: "The Maths Olympiad, same year." },
-      { id: "cbci", title: "CBCI Education MasterMinds quiz", issuer: "Catholic Bishops' Conference of India", year: "2018–19", image: "/exhibits/cbci-masterminds-2018.webp", description: "Took part in the CBCI Education MasterMinds quiz programme 2018–19, in Class 6.", guide: "A national quiz programme, 2018–19." },
-      { id: "byjus", title: "BYJU'S Scholarship Test", issuer: "BYJU'S", year: "2018", image: "/exhibits/byjus-scholarship-2018.webp", description: "Took part in the BYJU'S Scholarship Test on 1 July 2018.", guide: "The BYJU'S Scholarship Test, 2018." },
     ],
   },
   {
@@ -125,9 +117,22 @@ export const records: Wing[] = [
     ],
   },
   {
+    id: "olympiads",
+    title: "Olympiads and quizzes",
+    intro: "Science, maths and general knowledge, from school.",
+    compact: true,
+    items: [
+      { id: "olympiad-science", title: "Orange Global Olympiad, Science", issuer: "Orange Education", year: "2019–20", image: "/exhibits/olympiad-science-2019.webp", description: "Took part in the Orange Global Olympiad 2019–20 in Science, school level, in Class 7.", guide: "The Science Olympiad, 2019–20." },
+      { id: "olympiad-maths", title: "Orange Global Olympiad, Mathematics", issuer: "Orange Education", year: "2019–20", image: "/exhibits/olympiad-maths-2019.webp", description: "Took part in the Orange Global Olympiad 2019–20 in Mathematics, school level, in Class 7.", guide: "The Maths Olympiad, same year." },
+      { id: "cbci", title: "CBCI Education MasterMinds quiz", issuer: "Catholic Bishops' Conference of India", year: "2018–19", image: "/exhibits/cbci-masterminds-2018.webp", description: "Took part in the CBCI Education MasterMinds quiz programme 2018–19, in Class 6.", guide: "A national quiz programme, 2018–19." },
+      { id: "byjus", title: "BYJU'S Scholarship Test", issuer: "BYJU'S", year: "2018", image: "/exhibits/byjus-scholarship-2018.webp", description: "Took part in the BYJU'S Scholarship Test on 1 July 2018.", guide: "The BYJU'S Scholarship Test, 2018." },
+    ],
+  },
+  {
     id: "school",
     title: "School honours",
     intro: "Where it started.",
+    compact: true,
     items: [
       { id: "science-expo", title: "Science Expo, excellence", issuer: "Greatmen International School", year: "2013–14", image: "/exhibits/science-expo-2013.webp", description: "Certificate of Excellence for the Science Expo at the annual exhibition, 2013–14.", guide: "A Science Expo, 2013–14." },
       { id: "yellow-day", title: "Yellow Day competition, third place", issuer: "Sri Sri Ravishankar Balmandir", year: "2013", image: "/exhibits/yellow-day-2013.webp", description: "Certificate for Excellence for third place in the Yellow Day competition.", guide: "Third place, very early on." },
@@ -139,6 +144,6 @@ export const rooms = [
   { href: "/about", title: "About", line: "Who I am and where I studied." },
   { href: "/work", title: "Work", line: "East Vest, WorldQuant and freelance." },
   { href: "/skills", title: "Skills", line: "What I build with." },
-  { href: "/records", title: "Records", line: "Every certificate and medal, in glass." },
+  { href: "/records", title: "Awards", line: "Every certificate and medal, in glass." },
   { href: "/contact", title: "Contact", line: "How to reach me." },
 ];

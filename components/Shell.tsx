@@ -40,7 +40,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     lenisRef.current?.scrollTo(0, { immediate: true });
     window.scrollTo(0, 0);
     if (curtain.current)
-      gsap.to(curtain.current, { yPercent: -100, duration: reducedMotion() ? 0 : 0.7, ease: "power3.inOut", delay: 0.05 });
+      gsap.to(curtain.current, { yPercent: -100, duration: reducedMotion() ? 0 : 0.45, ease: "power3.inOut", delay: 0.05 });
   }, [path]);
 
   // Room links drop the curtain before navigating.
@@ -50,7 +50,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     gsap.fromTo(
       curtain.current,
       { yPercent: 100 },
-      { yPercent: 0, duration: 0.55, ease: "power3.inOut", onComplete: () => router.push(href) },
+      { yPercent: 0, duration: 0.35, ease: "power3.in", onComplete: () => router.push(href) },
     );
   };
 
@@ -60,7 +60,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <Intro />
       <header className="nav">
         <Link href="/" className="brand" onClick={(e) => go(e, "/")}>
-          {profile.name}
+          <span className="brand-full">{profile.name}</span>
+          <span className="brand-short" aria-label={profile.name}>DD</span>
         </Link>
         <nav aria-label="Rooms">
           {rooms.map((r) => (

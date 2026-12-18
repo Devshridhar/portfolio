@@ -15,7 +15,7 @@ export default function Skills() {
       <section className="room">
         <div className="skills">
           {skills.map((s) => (
-            <article key={s.id} className="skill" data-a="case" tabIndex={0} data-guide={s.guide}>
+            <article key={s.id} className="skill" data-a="case" data-guide={s.guide}>
               <h2>{s.name}</h2>
               <p>{s.note}</p>
             </article>

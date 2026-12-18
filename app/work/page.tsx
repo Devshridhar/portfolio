@@ -7,6 +7,7 @@ import { records, work } from "@/content/profile";
 export const metadata: Metadata = { title: "Work" };
 
 const ladder = records[0].items.filter((i) => i.id.startsWith("worldquant")).reverse();
+const job = work.find((w) => w.id === "worldquant")!;
 
 export default function Work() {
   return (
@@ -34,14 +35,18 @@ export default function Work() {
 
       <section className="room">
         <Title as="h2">The WorldQuant climb</Title>
-        <p className="room-intro" data-a="rise">Three levels of the WorldQuant Challenge, before the consultant role.</p>
+        <p className="room-intro" data-a="rise">Three levels of the WorldQuant Challenge, then the job itself.</p>
         <div className="ladder">
           {ladder.map((l, i) => (
-            <Link key={l.id} href="/records" className={`rung ${l.medal}`} data-a="rise" data-speed={0.04 * (i + 1)} data-guide={l.guide}>
+            <Link key={l.id} href="/records#achievements" className={`rung ${l.medal}`} data-a="rise" data-speed={0.04 * (i + 1)} data-guide={l.guide}>
               <span className="rung-tier">{l.medal}</span>
-              <span>{l.title}</span>
+              <span className="rung-note">Challenge level</span>
             </Link>
           ))}
+          <div className="rung job" data-a="rise" data-guide={job.guide}>
+            <span className="rung-tier">Research Consultant</span>
+            <span className="rung-note">{job.role.replace("Research Consultant, ", "")}, {job.when.toLowerCase()}</span>
+          </div>
         </div>
       </section>
     </Room>

@@ -34,6 +34,7 @@ export default function Exhibit({ item, big = false }: { item: E; big?: boolean 
       <button
         ref={card}
         className={`case${big ? " big" : ""}`}
+        aria-label={`${item.title}${item.issuer ? `, ${item.issuer}` : ""}. Open certificate`}
         data-a="case"
         data-guide={item.guide}
         onPointerMove={tilt}

@@ -2,16 +2,31 @@ import Room from "@/components/Room";
 import Title from "@/components/Title";
 import Link from "next/link";
 import Exhibit from "@/components/Exhibit";
-import { profile, records, rooms, work } from "@/content/profile";
+import { education, profile, records, rooms, skills, work } from "@/content/profile";
 
-const featured = records.flatMap((w) => w.items).filter((i) => i.featured);
+const all = records.flatMap((w) => w.items);
+const highlights = ["worldquant-gold", "tug-of-war", "chess"].map((id) => all.find((i) => i.id === id)!).filter(Boolean);
+const counts: Record<string, string> = {
+  "/about": `${education.length} schools`,
+  "/work": `${work.length} roles`,
+  "/skills": `${skills.length} skills`,
+  "/records": `${all.length} pieces`,
+  "/contact": `${profile.links.length} profiles + email`,
+};
 
 export default function Home() {
   return (
     <Room>
       <section className="hero" data-a="hero" data-guide={`Hello. I'm the guide. Welcome to the museum of ${profile.name}.`}>
         <Title as="h1" className="hero-name">{profile.name}</Title>
-        <p className="hero-roles">{profile.roles.join("  /  ")}</p>
+        <p className="hero-pitch hero-roles">
+          Research Consultant at WorldQuant (Expert level) and CMO at East Vest. B.Tech CS &amp; AI student who designs
+          and builds for the web. Open to full-time roles.
+        </p>
+        <div className="hero-actions hero-roles">
+          <a className="btn solid" href={`mailto:${profile.email}`}>Email me</a>
+          <Link className="btn ghost" href="/records">See the awards</Link>
+        </div>
         <p className="hero-cue">Scroll to enter the museum</p>
       </section>
 
@@ -30,20 +45,20 @@ export default function Home() {
 
       <section className="room">
         <Title as="h2">Highlights</Title>
-        <p className="room-intro" data-a="rise">Two cases from the Records room. Click a case to open it.</p>
-        <div className="cases two">
-          {featured.map((f) => (
-            <Exhibit key={f.id} item={f} big />
+        <p className="room-intro" data-a="rise">Three cases from the Awards room. Click a case to open it.</p>
+        <div className="cases three">
+          {highlights.map((f, i) => (
+            <Exhibit key={f.id} item={f} big={i === 0} />
           ))}
         </div>
       </section>
 
       <section className="gallery">
-        <h2 className="room-title gallery-title">The rooms</h2>
+        <h2 className="section-title gallery-title">The rooms</h2>
         <div className="track" data-a="track">
-          {rooms.map((r, i) => (
+          {rooms.map((r) => (
             <Link key={r.href} href={r.href} className="door" data-guide={r.line}>
-              <span className="door-n">{String(i + 1).padStart(2, "0")}</span>
+              <span className="door-count">{counts[r.href]}</span>
               <span className="door-t">{r.title}</span>
               <span className="door-l">{r.line}</span>
             </Link>
