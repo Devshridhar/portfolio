@@ -51,6 +51,16 @@ export const work = [
     guide: "At East Vest, a young start-up, Devshri runs marketing as CMO and helps wherever needed.",
   },
   {
+    id: "startup-pitchfest",
+    org: "India Accelerator × E-Cell, Rishihood University",
+    role: "Organising team, Startup Pitchfest",
+    when: "2026",
+    description:
+      "Part of the team that organised the Startup Pitchfest with India Accelerator, where founders from across the country pitched their ideas to investors and industry experts.",
+    guide: "Devshri helped organise a Startup Pitchfest with India Accelerator, where founders pitched to investors.",
+    link: { label: "See the university's post", href: "https://www.instagram.com/p/Dgxab8JIQSH/" },
+  },
+  {
     id: "founders-on-the-loose",
     org: "E-Cell, Rishihood University",
     role: "Organising team, Founders on the Loose",
