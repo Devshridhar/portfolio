@@ -8,6 +8,7 @@ import Lenis from "lenis";
 import Blob from "./Blob";
 import Guide from "./Guide";
 import Intro from "./Intro";
+import Scene from "./Scene";
 import { profile, rooms } from "@/content/profile";
 import { reducedMotion, say } from "./bus";
 
@@ -55,6 +56,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <Scene />
       <Intro />
       <header className="nav">
         <Link href="/" className="brand" onClick={(e) => go(e, "/")}>

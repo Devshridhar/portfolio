@@ -200,6 +200,11 @@ main { position: relative; z-index: 2; }
 .foot ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; flex-wrap: wrap; }
 .foot a { text-decoration: none; } .foot a:hover { color: var(--led); }
 
+/* The 3D hall */
+.hall { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
+main::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, #081114cc 0%, #08111466 45%, transparent 75%); }
+
 /* The blob and its voice */
 .blob { position: fixed; left: 0; top: 0; z-index: 30; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .blob[data-mode="hero"] { z-index: 1; cursor: default; }
@@ -244,15 +249,20 @@ main { position: relative; z-index: 2; }
 .curtain { position: fixed; inset: 0; z-index: 60; background: var(--ground); pointer-events: none; display: grid; place-items: center; }
 .curtain span { width: 40%; height: 2px; background: var(--led); box-shadow: 0 0 24px 4px var(--led); }
 
-/* Opening: cursors build the site */
-.intro { position: fixed; inset: 0; z-index: 80; background: var(--ground); overflow: hidden; }
-.ib { position: absolute; border: 1px solid #9ff0d688; background: #9ff0d60d; transform-origin: 0 0; opacity: 0; border-radius: 3px; }
-.it { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 3%; font-family: var(--f-d); font-size: clamp(22px, 5vw, 72px); color: var(--plaster); white-space: nowrap; }
-.ic { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 2px; will-change: transform; }
-.ic svg path { fill: var(--plaster); stroke: var(--ground); stroke-width: 1.2; }
-.ic span { margin-top: 16px; font-size: 11px; background: var(--led); color: var(--ground); padding: 1px 7px; border-radius: 10px; font-weight: 700; }
-.ic:nth-child(even) span { background: var(--plaster); }
-.skip { position: absolute; right: 24px; bottom: 24px; background: none; border: 1px solid var(--edge); color: var(--dim); padding: 8px 16px; border-radius: 30px; cursor: pointer; }
+/* Opening: the archive boots, blast doors part on the hall */
+.intro { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; }
+.bdoor { position: absolute; left: 0; right: 0; height: 50%; background: #050b0d; }
+.bdoor.top { top: 0; transform-origin: top; border-bottom: 1px solid #9ff0d655; }
+.bdoor.bottom { bottom: 0; transform-origin: bottom; border-top: 1px solid #9ff0d655; }
+.bpanel { position: relative; width: min(460px, 86vw); display: grid; gap: 6px; }
+.bl { margin: 0; min-height: 1.5em; color: var(--dim); font-size: 15px; }
+.bl::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 12px; border: 1px solid var(--dim); vertical-align: middle; }
+.bl.ok { color: var(--plaster); } .bl.ok::before { background: var(--led); border-color: var(--led); box-shadow: 0 0 10px var(--led); }
+.bl:first-child { font-family: var(--f-d); font-size: clamp(15px, 2.2vw, 20px); color: var(--plaster); margin-bottom: 10px; }
+.bl:first-child::before { display: none; }
+.bbar { height: 2px; background: #9ff0d622; margin-top: 14px; }
+.bbar i { display: block; height: 100%; background: var(--led); box-shadow: 0 0 12px var(--led); transform: scaleX(0); transform-origin: left; }
+.skip { position: absolute; z-index: 2; right: 24px; bottom: 24px; background: none; border: 1px solid var(--edge); color: var(--dim); padding: 8px 16px; border-radius: 30px; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
