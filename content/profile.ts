@@ -109,7 +109,7 @@ export const records: Wing[] = [
         year: "2026",
         image: "/exhibits/vastram-hackit-2026.webp",
         description:
-          "At Rishihood's Hackit for the Jacket, team Vastram built a jacket brand from scratch focused on showcasing Indian artisans, working across product design, sourcing, pricing and market positioning, then pitched it.",
+          "At Rishihood's Hackit for the Jacket, team Vastram built a jacket brand from scratch focused on showcasing Indian artisans, working across product design, sourcing, pricing and market positioning. Devshri presented it on stage.",
         guide: "Vastram: Devshri's team built a jacket brand that showcases Indian artisans, from design to pitch.",
         featured: true,
         link: { label: "See the university's post", href: "https://www.instagram.com/p/Dg7tU4Qnwyo/" },
