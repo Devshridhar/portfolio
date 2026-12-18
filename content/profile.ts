@@ -72,8 +72,8 @@ export const work = [
 
 export const education = [
   { id: "rishihood", school: "Rishihood University", detail: "B.Tech, Computer Science & AI", when: "Current", guide: "Rishihood University: B.Tech in CS and AI, in progress." },
-  { id: "nios", school: "NIOS", detail: "National Institute of Open Schooling", when: "Before university", guide: "NIOS came before university." },
-  { id: "st-josephs", school: "St. Joseph's School", detail: "Greater Noida", when: "School years", guide: "St. Joseph's School, Greater Noida." },
+  { id: "st-josephs", school: "St. Joseph's School, Greater Noida", detail: "ISC, PCMB (Physics, Chemistry, Maths, Biology)", when: "School", guide: "St. Joseph's School: ISC with Physics, Chemistry, Maths and Biology." },
+  { id: "nios", school: "NIOS", detail: "National Institute of Open Schooling", when: "Also studied", guide: "Devshri also studied through NIOS." },
 ];
 
 export const skills = [

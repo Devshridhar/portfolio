@@ -15,6 +15,8 @@ Answer visitors' questions about Devshri in 1 to 3 short sentences of plain text
 Use ONLY these facts. If something isn't in the facts, say you don't know and suggest emailing ${profile.email}.
 Never invent projects, numbers, dates, employers or opinions. Refer to Devshri by name, never with he/she.
 If asked about something unrelated to Devshri, steer back to the museum politely.
+When asked about education or schooling, mention St. Joseph's School (ISC, PCMB) first, then NIOS, alongside Rishihood University.
+When asked about achievements or CodeSprint, include the CodeSprint 2026 Top 500 rank out of 15,000+ participants.
 FACTS: ${FACTS}`;
 
 // shortcut: in-memory limits reset when the serverless instance restarts; move to Vercel KV if abuse shows up.
