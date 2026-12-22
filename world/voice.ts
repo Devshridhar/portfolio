@@ -23,7 +23,7 @@ export const setSound = async (v: boolean) => {
 export const hush = () => {
   run++;
   try { src?.stop(); } catch {}
-  src = null; S.talking = false; S.level = 0;
+  src = null; S.talking = false; S.level = 0; S.said = 1;
   if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
 };
 
@@ -40,11 +40,19 @@ function device(text: string): Promise<void> | null {
 
 const caption = (text: string) => window.dispatchEvent(new CustomEvent("zari:caption", { detail: text }));
 
+/** Resolves once Zari has stopped flying (or after four seconds, whatever happens). */
+const landed = async (me: number) => { const t0 = performance.now(); await new Promise((r) => setTimeout(r, 80)); /* a page change needs a frame to become a flight */ while (S.flying && me === run && performance.now() - t0 < 4000) await new Promise((r) => setTimeout(r, 40)); };
+
+/** When each letter is spoken, in ms: vowels are held, and commas and full stops are real pauses. */
+function pace(text: string) {
+  let t = 0;
+  return [...text].map((c) => { const at = t; t += /[.!?]/.test(c) ? 330 : /[,:;]/.test(c) ? 190 : c === " " ? 26 : /[aeiou]/i.test(c) ? 66 : 42; return at; });
+}
+
 /** Say a line. Captions always show; sound plays only once the visitor has turned it on. */
 export async function say(text: string, wav?: ArrayBuffer): Promise<void> {
   hush();
   const me = run;
-  caption(text);
   let buf: AudioBuffer | null = null;
   if (on && ctx) {
     try {
@@ -52,20 +60,25 @@ export async function say(text: string, wav?: ArrayBuffer): Promise<void> {
       if (data) buf = await ctx.decodeAudioData(data.slice(0));
     } catch {}
   }
+  await landed(me);
   if (me !== run) return;
-  S.talking = true;
+  S.said = 0; S.talking = true;
+  caption(text);
   if (!buf || !ctx) {
     // No recording or no sound: mouth the words for about as long as they take to read.
-    const t0 = performance.now();
-    let len = Math.min(9000, 700 + text.length * 52);
+    const t0 = performance.now(), at = pace(text);
+    let len = at[at.length - 1] + 200, i = 0;
     const spoken = on ? device(text) : null;
     if (spoken) { len = 30000; spoken.then(() => { len = 0; }); }
     await new Promise<void>((done) => {
       const tick = () => {
         if (me !== run) return done();
         const t = performance.now() - t0;
-        S.level = 0.35 + 0.35 * Math.sin(t / 55) * Math.sin(t / 131);
-        if (t > len) { S.talking = false; S.level = 0; return done(); }
+        while (i < at.length - 1 && at[i + 1] <= t) i++;
+        const c = text[i].toLowerCase();
+        S.said = (i + 1) / text.length; S.sound = c;
+        S.level = /[a-z]/.test(c) ? (/[aeiou]/.test(c) ? 0.75 : /[mbpfv]/.test(c) ? 0.05 : 0.32) : 0;
+        if (t > len) { S.talking = false; S.level = 0; S.said = 1; return done(); }
         requestAnimationFrame(tick);
       };
       tick();
@@ -74,11 +87,13 @@ export async function say(text: string, wav?: ArrayBuffer): Promise<void> {
   }
   const node = ctx.createBufferSource();
   src = node; node.buffer = buf; node.connect(analyser); node.start();
+  const t1 = ctx.currentTime; S.sound = "";
   const wave = new Float32Array(analyser.fftSize);
   await new Promise<void>((done) => {
-    node.onended = () => { if (me === run) { S.talking = false; S.level = 0; } done(); };
+    node.onended = () => { if (me === run) { S.talking = false; S.level = 0; S.said = 1; } done(); };
     const tick = () => {
       if (me !== run || !S.talking) return;
+      S.said = Math.min(1, (ctx!.currentTime - t1) / buf!.duration);
       analyser.getFloatTimeDomainData(wave);
       let sum = 0;
       for (const v of wave) sum += v * v;

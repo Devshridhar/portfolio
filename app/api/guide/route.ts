@@ -52,14 +52,15 @@ export async function POST(req: Request) {
 
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
+    signal: AbortSignal.timeout(20_000),
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
       generationConfig: { maxOutputTokens: 200, temperature: 0.6 },
     }),
-  });
-  if (!r.ok) return Response.json({ error: "I lost my train of thought. Ask again in a moment." }, { status: 502 });
+  }).catch(() => null);
+  if (!r?.ok) return Response.json({ error: "I lost my train of thought. Ask again in a moment." }, { status: 502 });
   const d = await r.json();
   const reply = d.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("").trim();
   const text = reply || "I don't have an answer for that one. Try email.";

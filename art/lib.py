@@ -1,5 +1,5 @@
 # Small modelling helpers shared by the Blender scripts. Run through Blender, not plain Python.
-import bpy, bmesh, math
+import bpy, bmesh, math, os
 from mathutils import Vector
 
 
@@ -205,7 +205,7 @@ def gpu(scene, samples=64):
         pr.get_devices()
         for d in pr.devices:
             d.use = True
-        scene.cycles.device = "GPU"
+        scene.cycles.device = "CPU" if os.environ.get("CPU") else "GPU"  # CPU=1 previews while a bake has the GPU
     except Exception as e:
         print("GPU off:", e)
     scene.cycles.samples = samples

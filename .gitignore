@@ -45,3 +45,5 @@ next-env.d.ts
 # blender
 __pycache__
 /bake
+/art/tex/pbr
+/art/out

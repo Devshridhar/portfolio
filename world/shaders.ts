@@ -7,20 +7,19 @@ float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
 // One sky for the dome and the haze, so towers fade into exactly what is behind them.
 export const skyFn = `${noise}
 uniform float uT, uPower;
-vec3 skyAt(vec3 d){
+vec3 skyAt(vec3 d){ // a graphite night, a little lighter where the city's lamps reach it
  float y=max(d.y,-.12);
- vec3 lo=vec3(.036,.120,.170), mid=vec3(.012,.046,.080), hi=vec3(.004,.015,.028);
- vec3 c=mix(lo,mid,smoothstep(-.02,.22,y)); c=mix(c,hi,smoothstep(.18,.75,y));
- float side=clamp(.5+.5*dot(normalize(d.xz+1e-4),normalize(vec2(-.8,-.6))),0.,1.);
- c+=vec3(.20,.018,.07)*pow(side,4.)*exp(-max(y,0.)*7.)*.8;
- c+=vec3(.20,.13,.015)*pow(1.-side,6.)*exp(-max(y,0.)*9.)*.45;
+ vec3 lo=vec3(.043,.058,.070), mid=vec3(.013,.018,.023), hi=vec3(.0035,.0052,.0072);
+ vec3 c=mix(lo,mid,smoothstep(-.04,.24,y)); c=mix(c,hi,smoothstep(.16,.8,y));
  return c*mix(.25,1.,uPower); }`;
 
 export const skyVert = `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`;
 export const skyFrag = `varying vec3 vD; ${skyFn}
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d);
- if(d.y>.02){ vec2 u=d.xz/(d.y+.18)*1.3+vec2(uT*.006,0.); float n=vn(u*1.6)*.55+vn(u*3.7)*.3+vn(u*8.)*.15;
- c+=smoothstep(.42,.95,n)*mix(vec3(.05,.13,.17),vec3(.16,.04,.08),vn(u*.5))*exp(-d.y*1.6)*.75; }
+ if(d.y>.01){ // low cloud, lit from underneath
+  vec2 u=d.xz/(d.y+.16)*1.1+vec2(uT*.005,uT*.0015); vec2 w=vec2(vn(u*.9+3.),vn(u*.9+17.))*1.6; u+=w;
+  float n=vn(u)*.5+vn(u*2.1)*.26+vn(u*4.3)*.14+vn(u*8.7)*.07+vn(u*17.)*.03;
+  c+=smoothstep(.40,.86,n)*mix(vec3(.030,.037,.043),vec3(.052,.041,.034),vn(u*.35))*exp(-d.y*2.2)*mix(.25,1.,uPower); }
  gl_FragColor=vec4(c,1.); 
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -30,13 +29,12 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d);
 const fly = `attribute vec4 aFrom; uniform float uBuild; vec3 fly(vec3 w){ float k=1.-clamp((uBuild-aFrom.w)/1.25,0.,1.); return w+aFrom.xyz*k*k*k; }`;
 const hide = `if(uBuild<aFrom.w) gl_Position=vec4(2.,2.,2.,1.);`;
 
-const fog = `float fogK(float dist){ return 1.-exp(-pow(dist*uFog,1.35)); }`;
+const fog = `float fogK(float dist){ return 1.-exp(-pow(max(0.,dist-18.)*uFog,1.35)); }`; // clear air inside a room
 
-export const matteVert = `${fly} attribute vec3 color; varying vec2 vUv; varying vec3 vC,vW; void main(){ vUv=uv; vC=color; vec4 w=modelMatrix*vec4(position,1.); w.xyz=fly(w.xyz); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; ${hide} }`;
-export const matteFrag = `uniform sampler2D uL; uniform float uFog,uOn; varying vec2 vUv; varying vec3 vC,vW; ${skyFn} ${fog}
-void main(){ vec3 l=texture2D(uL,vUv).rgb*3.; 
- float grime=.94+.1*vn(vW.xz*.35+vW.y*.4);
- vec3 c=1.1*(1.-exp(-vC*l*grime*mix(.12,1.,uOn))); // rolls off below the bloom threshold, so only lamps glow
+export const matteVert = `${fly} varying vec2 vUv; varying vec3 vW; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); w.xyz=fly(w.xyz); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; ${hide} }`;
+export const matteFrag = `uniform sampler2D uL; uniform float uFog,uOn,uGain; varying vec2 vUv; varying vec3 vW; ${skyFn} ${fog}
+void main(){ vec3 c=pow(texture2D(uL,vUv).rgb,vec3(3.2))*8.*uGain*mix(.12,1.,uOn); // the light Blender baked, see RANGE and CURVE in art/bake.py
+ float m=max(c.r,max(c.g,c.b)); if(m>1.2) c*=(1.2+.5*(1.-exp(1.2-m)))/m; // stays below the bloom threshold, so only lamps glow
  vec3 v=vW-cameraPosition; c=mix(c,skyAt(normalize(v)),fogK(length(v)));
  gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
@@ -53,23 +51,13 @@ void main(){ float cell=h21(floor(vW.xz*.4)+floor(vW.y*.35));
 #include <colorspace_fragment>
 }`;
 
-export const cityVert = `varying vec3 vW,vN; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }`;
-export const cityFrag = `uniform float uFog; varying vec3 vW,vN; ${skyFn} ${fog}
-void main(){ vec3 n=normalize(vN); float ax=abs(n.x); vec2 p=vec2(ax>.5?vW.z:vW.x, vW.y);
- vec2 tower=floor(vW.xz*vec2(ax>.5?1.:.08,ax>.5?.08:1.)*.5); float id=h21(floor(vW.xz/9.)+7.);
- vec2 size=mix(vec2(.62,1.15),vec2(1.5,.8),step(.6,id)); vec2 g=p/size; vec2 c=floor(g), f=fract(g);
- float r=h21(c+id*31.), row=h21(vec2(c.y,id*17.));
- float lit=step(.82,r); lit=max(lit,step(.96,row)*step(.2,r)); lit*=step(.03,fract(r*7.+floor(uT*.13+r*9.)*.37));
- vec2 aa=max(fwidth(g),vec2(1e-4)); // never 0: smoothstep over a zero range is NaN, and bloom spreads NaN over the whole frame
- vec2 m=smoothstep(vec2(.14),vec2(.14)+aa,f)*(1.-smoothstep(vec2(.86)-aa,vec2(.86),f));
- float mask=mix(m.x*m.y,.5,smoothstep(.35,1.1,max(aa.x,aa.y)));
- vec3 col=mix(vec3(1.,.66,.34),vec3(.45,.82,1.),step(.55,fract(r*13.))); col=mix(col,vec3(1.,.16,.3),step(.965,fract(r*29.)));
- float side=step(abs(n.y),.5);
- vec3 base=vec3(.012,.022,.032)+vec3(.02,.06,.085)*max(0.,dot(n,normalize(vec3(-.3,.5,.8))));
- base+=mix(vec3(.02,.09,.14),vec3(.16,.02,.07),step(.5,id))*exp(-max(vW.y+2.,0.)*.11)*side;
- vec3 o=base+col*lit*mask*side*mix(.18,.8,fract(r*5.))*uPower*mix(.4,1.,smoothstep(6.,30.,abs(vW.x+1.4)));
- vec3 v=vW-cameraPosition; o=mix(o,skyAt(normalize(v)),fogK(length(v)));
- gl_FragColor=vec4(o,1.);
+// The rendered skyline. A few rooms switch their light on or off as you watch, and red mast lamps blink.
+export const skylineFrag = `uniform sampler2D uMap; uniform vec2 uSize; varying vec2 vUv; ${skyFn}
+void main(){ vec4 t=texture2D(uMap,vUv); vec3 c=t.rgb*3.; float l=dot(c,vec3(.33));
+ float id=h21(floor(vUv*uSize*(4096./uSize.x)/vec2(9.,11.)));
+ c*=1.-smoothstep(.12,.4,l)*step(.93,id)*step(.5,fract(uT*.05*(.4+id)+id*37.))*.8;
+ c*=1.-step(c.g*3.,c.r)*step(.25,c.r)*step(.5,fract(uT*.45+floor(vUv.x*40.)*.37))*.85;
+ gl_FragColor=vec4(c*mix(.25,1.,uPower),t.a);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
@@ -77,11 +65,11 @@ void main(){ vec3 n=normalize(vN); float ax=abs(n.x); vec2 p=vec2(ax>.5?vW.z:vW.
 // Billboards: a poster with scan lines, a slow roll and the odd glitch.
 export const adVert = `varying vec2 vUv; varying vec3 vW; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 export const adFrag = `uniform sampler2D uMap; uniform float uFog,uGain,uSeed,uLines,uOn; varying vec2 vUv; varying vec3 vW; ${skyFn} ${fog}
-void main(){ vec2 u=vUv; float beat=step(.93,h21(vec2(floor(uT*3.+uSeed*7.),uSeed)));
+void main(){ vec2 u=vUv; float beat=step(0.,uSeed)*step(.93,h21(vec2(floor(uT*3.+uSeed*7.),uSeed)));
  float band=floor(u.y*14.); u.x+=beat*(h21(vec2(band,floor(uT*18.)))-.5)*.09*step(.6,h21(vec2(band,uSeed+floor(uT*9.))));
  vec3 c=vec3(texture2D(uMap,u+vec2(beat*.012,0.)).r,texture2D(uMap,u).g,texture2D(uMap,u-vec2(beat*.012,0.)).b);
  float l=mix(1.,.80+.2*sin(vUv.y*uLines),smoothstep(1.4,.5,fwidth(vUv.y*uLines)));
- c*=l*(1.+.25*smoothstep(.06,0.,abs(fract(vUv.y-uT*.07+uSeed)-.5)))*uGain*uOn;
+ c*=l*(1.+.25*step(0.,uSeed)*smoothstep(.06,0.,abs(fract(vUv.y-uT*.07+uSeed)-.5)))*uGain*uOn;
  vec3 v=vW-cameraPosition; c=mix(c,skyAt(normalize(v)),fogK(length(v))*.75);
  gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>

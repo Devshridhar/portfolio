@@ -1,20 +1,26 @@
 # Bakes Cycles light into light maps and exports the meshes. Usage: blender -b -P bake.py -- <part> <size> <samples> <outdir>
-# part: rim, L0..L4 (walls), P0..P4 (what's in the bays), or "check:<n>:<png>" for a preview render of bay n.
+# part: rim, signs, L0..L4 (walls), P0..P4 (what stands in the rooms). Preview with look.py first.
 import bpy, os, sys, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+import bmesh, finish as F
+from mathutils import Matrix
 import world as W, props as P
 
 LIVE = {"gold", "silver", "bronze", "steel", "glass"}   # real reflections in the browser
 GLOW = ("neon_", "win_")                                # drawn unlit
-SCALE = 3.0                                             # light map value 1.0 = this much light
+RANGE, CURVE = 8.0, 3.2                                 # finished bakes: brightest light kept, and the curve that spends the 8 bits on the shadows
 
 
 def corner_colors(o):
     me = o.data
     a = me.color_attributes.get("Color") or me.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
-    cols = [tuple(next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value) for m in me.materials]
+    cols = []
+    for m in me.materials:
+        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); c = tuple(b.inputs["Base Color"].default_value)
+        k = min(1, b.inputs["Emission Strength"].default_value / 8) if m.name.startswith("neon_") else 1  # dim lamps stay dim
+        cols.append((c[0] * k, c[1] * k, c[2] * k, 1))
     buf = np.empty((len(me.loops), 4), "f4")
     for p in me.polygons:
         buf[p.loop_start:p.loop_start + p.loop_total] = cols[p.material_index]
@@ -58,56 +64,61 @@ def unwrap(objs):
         bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def calm(c, mask):
-    """Take the path tracing grain out of a light map: a small blur that stops at edges and island borders."""
-    log = np.log(np.maximum(c, 1e-4)); out, tot = np.zeros_like(c), np.zeros(mask.shape + (1,), "f4")
-    for dy in range(-3, 4):
-        for dx in range(-3, 4):
-            q, k = np.roll(log, (dy, dx), (0, 1)), np.roll(mask, (dy, dx), (0, 1))
-            w = np.exp(-(dx * dx + dy * dy) / 8 - ((q - log) ** 2).mean(-1) / 0.06) * k
-            out += np.exp(q) * w[..., None]; tot += w[..., None]
-    return np.where(mask[..., None], out / np.maximum(tot, 1e-6), c)
+def eyes(i):
+    """Places the camera can be when it looks into bay i: the page views, then points it flies past between floors."""
+    m = Matrix.Rotation(W.ANG[W.SIDES[i]], 4, "Z"); m.translation = Vector((-math.sin(W.ANG[W.SIDES[i]]) * W.half(i), math.cos(W.ANG[W.SIDES[i]]) * W.half(i), -W.H * (i + 1)))
+    return m, [m @ Vector(p) for p in ((0, -13.4, 3.3), (3, -12, 3.4), (-3, -12, 3.4), (0, -10, 3.3), (12, -15, 6), (-12, -15, 6), (0, -16, 10), (0, -16, -3))]
 
 
-def bake(objs, name, size, samples, out):
-    for o in objs:
-        solid(o)
-    unwrap(objs)
-    for o in objs:
-        corner_colors(o)
-    o = join(objs, name)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=False, margin_method="FRACTION", margin=2.5 / size)
-    bpy.ops.object.mode_set(mode="OBJECT")
+def bake_final(objs, name, size, samples, out, cams, keep=lambda o: 1.0):
+    """Bakes the finished surface itself: grain, wear, light and the reflections seen from the first camera."""
+    for o in objs: solid(o)
+    F.stamp(objs); unwrap(objs)
+    for o in objs:  # denser pixels where it matters
+        k = keep(o)
+        if k != 1.0:
+            uv = o.data.uv_layers[0].data; a = np.empty(len(uv) * 2, "f4"); uv.foreach_get("uv", a); uv.foreach_set("uv", a * k)
+            o.data.attributes.new("dens", "FLOAT", "FACE").data.foreach_set("value", np.full(len(o.data.polygons), k, "f4"))
+    o = join(objs, name); me = o.data
+    C, N, n = np.empty(len(me.polygons) * 3, "f4"), np.empty(len(me.polygons) * 3, "f4"), len(me.polygons)
+    me.polygons.foreach_get("center", C); me.polygons.foreach_get("normal", N); C, N = C.reshape(-1, 3), N.reshape(-1, 3)
+    seen = np.zeros(n, bool)
+    for e in cams: seen |= ((np.array(e) - C) * N).sum(1) > -1e-4
+    uv = me.uv_layers[0].data; a = np.empty(len(uv) * 2, "f4")
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode="OBJECT")
+    uv = me.uv_layers[0].data; uv.foreach_get("uv", a); a = a.reshape(-1, 2)
+    starts, tot = np.empty(n, "i4"), np.empty(n, "i4"); me.polygons.foreach_get("loop_start", starts); me.polygons.foreach_get("loop_total", tot)
+    face = np.repeat(np.arange(n), tot)
+    if "dens" in me.attributes:
+        d = np.empty(n, "f4"); me.attributes["dens"].data.foreach_get("value", d); d[d == 0] = 1; a *= d[face][:, None]
+    a[~seen[face]] = 0; uv.foreach_set("uv", a.ravel())
+    me.polygons.foreach_set("select", seen); bpy.context.tool_settings.mesh_select_mode = (False, False, True); bpy.context.tool_settings.use_uv_select_sync = False
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=2.0 / size); bpy.ops.object.mode_set(mode="OBJECT")
     im = bpy.data.images.new(name, size, size, float_buffer=True)
-    m = bpy.data.materials.new("bakewhite"); m.use_nodes = True
-    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    # Keep the real colour while baking so light bounces between surfaces with the right tint.
-    vc = m.node_tree.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Color"
-    m.node_tree.links.new(vc.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.8
-    b.inputs["Specular IOR Level"].default_value = 0
-    t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = im; m.node_tree.nodes.active = t
-    o.data.materials.clear(); o.data.materials.append(m)
-    for p in o.data.polygons: p.material_index = 0
-    sc = bpy.context.scene
-    gpu(sc, samples)
+    for m in me.materials:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = im; m.node_tree.nodes.active = t
+        for q in m.node_tree.nodes: q.select = q == t
+    sc = bpy.context.scene; gpu(sc, samples)
+    c = camera(cams[0], cams[0] + Vector((0, 1, 0)), 50); sc.camera = c
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
-    sc.render.bake.margin = 6
-    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, use_clear=True)
-    px = np.empty(size * size * 4, "f4"); im.pixels.foreach_get(px)
-    px = px.reshape(size, size, 4)
+    bk = sc.render.bake; bk.margin = 4; bk.view_from = "ACTIVE_CAMERA"
+    bpy.ops.object.bake(type="COMBINED", use_clear=True)
+    px = np.empty(size * size * 4, "f4"); im.pixels.foreach_get(px); px = px.reshape(size, size, 4)
     lit = px[..., :3][px[..., 3] > 0]
-    px[..., :3] = calm(px[..., :3], px[..., 3] > 0)
-    print("STATS", name, "faces", len(o.data.polygons), "mean", lit.mean(0), "p99", np.percentile(lit, 99), "used", (px[..., 3] > 0).mean())
-    v = np.clip(px[..., :3] / SCALE, 0, 1)
-    v = np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)
-    o8 = bpy.data.images.new(name + "8", size, size)
-    px[..., :3], px[..., 3] = v, 1
+    if not lit.any(): sys.exit("BLACK " + name)  # the GPU ran out of memory part way
+    print("STATS", name, "faces", n, "seen", int(seen.sum()), "mean", lit.mean(0), "p50", np.percentile(lit, 50), "p99", np.percentile(lit, 99), "used", (px[..., 3] > 0).mean())
+    np.save(os.path.join(out, name + ".npy"), px.astype("f2"))
+    v = np.clip(px[..., :3] / RANGE, 0, 1) ** (1 / CURVE)  # undone in matteFrag, world/shaders.ts
+    o8 = bpy.data.images.new(name + "8", size, size); px[..., :3], px[..., 3] = v, 1
     o8.pixels.foreach_set(px.ravel()); o8.filepath_raw = os.path.join(out, name + ".png"); o8.file_format = "PNG"; o8.save()
-    o.data.materials.clear()
-    plain = bpy.data.materials.new("baked"); o.data.materials.append(plain)
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[k] for k in np.nonzero(~seen)[0]], context="FACES"); bm.to_mesh(me); bm.free()
+    me.materials.clear(); me.materials.append(bpy.data.materials.new("baked"))
+    for p in me.polygons: p.material_index = 0
+    for q in [q.name for q in me.attributes if q.name in ("opos", "ornd", "dens")]: me.attributes.remove(me.attributes[q])
+    ca = me.color_attributes.get("Color") or me.color_attributes.new("Color", "BYTE_COLOR", "CORNER"); ca.data.foreach_set("color", np.ones(len(me.loops) * 4, "f4"))
     return o
 
 
@@ -131,28 +142,29 @@ def by_kind(objs):
 if __name__ == "__main__":
     part, size, samples, out = (sys.argv[sys.argv.index("--") + 1:] + [""] * 4)[:4]
     reset()
-    levels, rim, city, signs = W.scene()
-    bays = P.all_props()
+    if part[0] in "LP":  # a room is lit on its own; the rest of the building would only slow it down
+        i = int(part[1]); levels = {i: W.level(i)}
+        W.sky(0.8); W.lights(); bays = {i: [P.about, P.work, P.skills, P.awards, P.contact][i]()}
+    else:  # the wet stone mirrors the real skyline
+        import skyline as K
+        rim, signs, i = W.rim(), W.signs(), None
+        for q, k in (("ad0", "#ffe11a"), ("ad1", "#0d6fd0"), ("ad2", "#2f5a4c"), ("ad4", "#3a2c12")): m = bpy.data.objects["pic_" + q]; m.data.materials.clear(); m.data.materials.append(mat("shine_" + q, k, emit=1.6))
+        W.lights(); K.night(); K.mid() if part == "rim" else None
     t = W.half(4) - W.INSET
     box("wetfloor", (2 * t + 1, 2 * t + 1, 0.1), (0, 0, -W.H * 5 - 0.05), mat("wet", "#0a141b", 0.3))
     bpy.context.view_layer.update()
-
-    if part.startswith("check"):
-        _, n, path = part.split(":")
-        n = int(n); a = W.ANG[W.SIDES[n]]; s = W.half(n); z = -W.H * (n + 1)
-        d = Vector((-math.sin(a), math.cos(a), 0)); r = Vector((math.cos(a), math.sin(a), 0))
-        camera(d * (s - 8.5) + r * -1.2 + Vector((0, 0, z + 3.0)), d * (s + 1.5) + Vector((0, 0, z + 1.9)), 52)
-        gpu(bpy.context.scene, 40)
-        render(path, 1100, 640)
-        sys.exit()
-
-    if part == "city":
-        for o in city: solid(o); o.name = "city"; o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new("city"))
-        export(city, os.path.join(out, "city.glb")); sys.exit()
-    i = int(part[1]) if part[0] in "LP" else None
     src = rim if part == "rim" else signs if part == "signs" else levels[i] if part[0] == "L" else bays[i].items
     matte, live, glow, rest = by_kind(src)
-    done = [bake(matte, part, int(size), int(samples), out)]
+    if part[0] in "LP":
+        P.dress_pics(bays[i]); F.stamp([o for o in bpy.data.objects if o.type == "MESH"])
+        done = [bake_final(matte, part, int(size), int(samples), out, eyes(i)[1] + ([e for k in (i - 1, i + 1) if part[0] == "L" and 0 <= k < 5 for e in eyes(k)[1][:4]] + [Vector((0, -30, 12))] if part[0] == "L" else []), (lambda o: 1.7 if W.SIDES[i] + "_" in o.name else 0.8) if part[0] == "L" else lambda o: 0.45 if o.name.startswith(("g_", "skirt", "track", "can", "arm", "cove", "slat")) else 1.0)]
+    elif part == "rim":
+        F.stamp([o for o in bpy.data.objects if o.type == "MESH"]); e = Vector((-3, -33, 11.5))
+        size_ = lambda o: 0.5 if o.name.startswith(("plaza", "pave")) else 0.35 if o.name.endswith("_g") else 1.5 if o.name.startswith(("lobby", "crown")) else 1.0
+        done = [bake_final(matte, part, int(size), int(samples), out, [e, e + Vector((0, -5, 9)), e + Vector((3, 14, 2)), Vector((0, -12, 1)), Vector((0, 0, 3))], size_)]
+    else:
+        F.stamp([o for o in bpy.data.objects if o.type == "MESH"]); e = Vector((-3, -33, 11.5))
+        done = [bake_final(matte, part, int(size), int(samples), out, [e, e + Vector((0, -5, 9)), e + Vector((3, 14, 2))] + [Vector((0, 0, -W.H * k)) for k in range(5)], lambda o: 1.6 if o.name.startswith("name") else 1.0)]
     for kinds, tag in ((live, "live"), (glow, "glow")):
         for n, os_ in kinds.items():
             for o in os_: solid(o)

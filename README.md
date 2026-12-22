@@ -21,23 +21,38 @@ npm run dev
 ```
 
 ## Change the 3D world
-The models are Python scripts in `art/`, run by Blender without opening it. From `art/`:
-```bash
-blender -b --factory-startup -P zari.py -- ../bake/zari.glb
-```
-```bash
-for p in city signs rim L0 L1 L2 L3 L4 P0 P1 P2 P3 P4; do blender -b --factory-startup -P bake.py -- $p 2048 200 ../bake; done
-```
-`L0` to `L4` are the floors' walls and `P0` to `P4` what stands in the rooms. A full bake takes about half an hour on an M5. Then, from the project folder, pack it for the web:
-```bash
-node art/pack.mjs bake
-```
-`still.py` renders the picture on the presenter medal card.
+Everything is modelled, textured and lit by Python scripts in `art/`, run by Blender without opening it. Work from `art/`, with `OUT` set to an empty folder outside the project.
 
-The live parts (sky, rain, ring, camera) are in `world/`; the opening where bots build the site is `world/build.ts`.
+First time only, fetch the scanned materials and weave the vest's brocade:
+```bash
+uv run --with requests python fetch_textures.py && uv run --with pillow --with numpy --with scipy python brocade.py
+```
+Look at a room before baking it (0 About, 1 Work, 2 Skills, 3 Awards, 4 Contact, 9 roof):
+```bash
+blender -b --factory-startup -P look.py -- 1 "$OUT/work.png"
+```
+Bake the rooms (`P`), their walls (`L`), the roof and the signs. `bk.sh` retries when the graphics memory is short:
+```bash
+bash bk.sh b:rim:2048:64 b:signs:1024:64 b:L0:2048:64 b:L1:2048:64 b:L2:2048:64 b:L3:2048:64 b:L4:2048:64 b:P0:2048:96 b:P1:2048:96 b:P2:2048:96 b:P3:2048:96 b:P4:2048:96
+```
+Zari, the build crew and the data cores:
+```bash
+bash bk.sh z:zari
+```
+The skyline, then its two web plates (save them as `public/world/sky_far.webp` and `sky_mid.webp`, plus half-size `-s` copies):
+```bash
+bash bk.sh s:far:4096:64 s:mid:4096:64 && uv run --with OpenEXR --with numpy --with pillow --with scipy python plate.py "$OUT"
+```
+From the project folder, pack the bakes for the web:
+```bash
+node art/pack.mjs "$OUT"
+```
+`still.py` renders the picture on the presenter medal card, `poster_vest.py` the vest on the East Vest billboard, `medal_cut.py` cuts the medal out of its photo. Billboard wording is in `world/posters.ts`.
+
+The live parts (sky, rain, ring, camera, Zari's flight) are in `world/`; the opening where bots build the site is `world/build.ts`.
 
 ## Zari's voice
-Her fixed lines are in `content/lines.ts` and in each item's `guide` text. After changing one, record it (free Gemini quota is small, so rerun the next day if it stops):
+His fixed lines are in `content/lines.ts` and in each item's `guide` text. After changing one, record it (free Gemini quota is small, so rerun the next day if it stops):
 ```bash
 node --env-file=.env.local art/voice.mjs
 ```

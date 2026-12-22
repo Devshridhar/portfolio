@@ -1,8 +1,6 @@
 // The opening: a crew of small bots flies the museum in piece by piece, then hangs the page itself.
 // Pieces are the separate solids already in the baked meshes, so nothing extra is downloaded.
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 export const LIGHTS_ON = 5.1, DONE = 6.1; // seconds
 const FLY = 1.25;                          // how long one piece takes to arrive
@@ -32,28 +30,8 @@ function solids(m: THREE.Mesh) {
   return { n, root: (i: number) => find(i), box };
 }
 
-/** One crew member: white shell, dark visor, yellow hard hat. Returns its solid part and its glowing eyes. */
-function bot() {
-  const paint = (g: THREE.BufferGeometry, c: string, x = 0, y = 0, z = 0) => {
-    const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute("uv"); q.translate(x, y, z);
-    const col = new THREE.Color(c), a = new Float32Array(q.attributes.position.count * 3);
-    for (let i = 0; i < a.length; i += 3) col.toArray(a, i);
-    return q.setAttribute("color", new THREE.BufferAttribute(a, 3));
-  };
-  const hat = new THREE.SphereGeometry(0.4, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2); hat.scale(1.02, 0.72, 0.9);
-  const arm = (s: number) => { const g = new THREE.CapsuleGeometry(0.06, 0.34, 3, 8); g.rotateZ(s * 0.28); return paint(g, "#1d2a34", s * 0.36, -0.42, 0.06); };
-  const solid = mergeGeometries([
-    paint(new RoundedBoxGeometry(0.76, 0.56, 0.62, 3, 0.2), "#f1f5f7", 0, 0.06, 0),
-    paint(new RoundedBoxGeometry(0.6, 0.32, 0.1, 2, 0.05), "#0b1217", 0, 0.05, 0.29),
-    paint(hat, "#ffd21a", 0, 0.24, 0), paint(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 20), "#ffd21a", 0, 0.25, 0.05),
-    paint(new RoundedBoxGeometry(0.42, 0.34, 0.36, 2, 0.12), "#f1f5f7", 0, -0.36, 0), arm(-1), arm(1),
-  ])!;
-  const eye = (x: number) => { const g = new THREE.SphereGeometry(0.055, 8, 6); g.scale(1, 1.5, 0.5); return paint(g, "#9fe2ff", x, 0.06, 0.35); };
-  const jet = new THREE.CylinderGeometry(0.1, 0.02, 0.2, 8);
-  return { solid, glow: mergeGeometries([eye(-0.13), eye(0.13), paint(jet, "#2ea8ff", 0, -0.64, 0)])! };
-}
-
-export function createBuild(scene: THREE.Scene, meshes: THREE.Mesh[], pics: THREE.Mesh[], t: { value: number }) {
+/** bot: the crew member modelled in art/zari.py, its body and its lit parts. */
+export function createBuild(scene: THREE.Scene, meshes: THREE.Mesh[], pics: THREE.Mesh[], t: { value: number }, bot: { body: THREE.Mesh; lit: THREE.Mesh }) {
   const loads: Load[] = [], boards = pics.map((m) => { const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()); return { m, c, home: m.position.clone(), p: null as Plan | null }; });
   const cut = meshes.map((m) => ({ m, s: solids(m) }));
 
@@ -107,9 +85,9 @@ export function createBuild(scene: THREE.Scene, meshes: THREE.Mesh[], pics: THRE
   const hands = tiles.flatMap((q) => (q.w > 300 ? [0.14, 0.86] : [0.5]).map((f) => ({ q, f })));
 
   // ---------- crew ----------
-  const g = bot(), N = loads.length + hands.length;
-  const crew = new THREE.InstancedMesh(g.solid, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.05 }), N);
-  const eyes = new THREE.InstancedMesh(g.glow, new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(2.2, 2.2, 2.2) }), N);
+  const N = loads.length + hands.length;
+  const crew = new THREE.InstancedMesh(bot.body.geometry, (bot.body.material as THREE.Material).clone(), N);
+  const eyes = new THREE.InstancedMesh(bot.lit.geometry, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 2.1, 2.7) }), N);
   crew.frustumCulled = eyes.frustumCulled = false; crew.instanceMatrix = eyes.instanceMatrix; scene.add(crew, eyes);
 
   // Weld sparks where a piece lands

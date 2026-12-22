@@ -9,6 +9,9 @@ export const S = {
   focus: "",            // id of the object the camera leans towards
   level: 0,             // loudness of Zari's voice, 0 to 1
   talking: false,
+  said: 1,              // how much of the current line has been spoken, 0 to 1
+  sound: "",            // the letter being mouthed when there is no recording
+  flying: false,        // Zari is between two places: he lands before he speaks
   mood: "calm" as Mood,
   gesture: "" as "" | "wave" | "point" | "cheer",
   gestureAt: 0,

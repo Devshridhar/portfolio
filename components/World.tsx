@@ -16,7 +16,7 @@ const NAMES: Record<string, string> = {
   "startup-pitchfest": "Startup Pitchfest", "founders-on-the-loose": "Founders on the Loose",
   email: "Email", links: "Profiles",
 };
-const TEXTURES = Object.fromEntries(items.filter((i) => i.image).map((i) => [i.id, `/_next/image?url=${encodeURIComponent(i.image!)}&w=640&q=75`]));
+const TEXTURES = { ...Object.fromEntries(items.filter((i) => i.image).map((i) => [i.id, `/_next/image?url=${encodeURIComponent(i.image!)}&w=640&q=75`])), "school-medal": "/exhibits/medal-face.webp" };
 const IDS = [...Object.keys(NAMES), ...[0, 1, 2, 3, 4].map((i) => `core-${i}`)];
 
 /** The canvas, the markers pinned to objects in it, and Zari's click area and speech bubble. */
@@ -54,11 +54,14 @@ export default function World({ onZari }: { onZari: () => void }) {
       const w = z.h * 0.62;
       if (hit.current) { hit.current.style.transform = `translate(${(z.x - w / 2).toFixed(1)}px,${z.y.toFixed(1)}px)`; hit.current.style.width = `${w}px`; hit.current.style.height = `${z.h}px`; }
       if (bubble.current) {
-        // On the roof the bubble sits above Zari (left of her on a phone); inside, beside her, so it never covers the room.
-        const el = bubble.current, phone = innerWidth < 800, roof = S.floor <= 0.5, side = roof ? (phone ? "left" : "top") : !phone && z.x + w / 2 + 30 + el.offsetWidth > free ? "top" : "right";
-        el.style.maxWidth = side === "left" ? `${Math.max(150, z.x - w / 2 - 34)}px` : side === "top" && !roof ? `${free - 112}px` : ""; // clear of the lift panel
+        // On the roof the bubble sits above Zari, clear of the billboard on his right (left of him on a phone); inside, beside him, so it never covers the room.
+        const words = bubble.current.children, upto = Math.ceil(S.said * words.length);
+        for (let i = 0; i < words.length; i++) { const q = i < upto ? "" : "0"; if ((words[i] as HTMLElement).style.opacity !== q) (words[i] as HTMLElement).style.opacity = q; }
+        bubble.current.dataset.fly = String(S.flying);
+        const el = bubble.current, phone = innerWidth < 800, roof = S.floor <= 0.5, side = roof ? (phone ? "left" : "top") : "right";
+        el.style.maxWidth = side === "left" ? `${Math.max(150, z.x - w / 2 - 34)}px` : side === "right" ? `${Math.max(150, Math.min(340, free - z.x - w / 2 - 30))}px` : "";
         const bw = el.offsetWidth, bh = el.offsetHeight;
-        const x = side === "left" ? z.x - w / 2 - bw - 14 : side === "right" ? Math.min(free - bw - 16, z.x + w / 2 + 14) : Math.max(roof ? 16 : 96, Math.min(free - bw - 16, z.x - bw / 2));
+        const x = side === "left" ? z.x - w / 2 - bw - 14 : side === "right" ? Math.min(free - bw - 16, z.x + w / 2 + 14) : Math.max(16, Math.min(free - bw - 16, z.x - bw + 56));
         const y = side === "top" ? Math.max(76, z.y - bh - 14) : Math.min(z.y + z.h * 0.16, phone ? innerHeight * 0.53 - bh : 1e4);
         // On a phone the page slides over the room, so the bubble steps aside with it.
         el.dataset.away = String(phone && document.documentElement.scrollTop > innerHeight * 0.25 && !!document.querySelector(".panel"));
@@ -85,7 +88,7 @@ export default function World({ onZari }: { onZari: () => void }) {
 
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
-    const on = (e: Event) => { const s = (e as CustomEvent<string>).detail; setText(s); setShown(true); clearTimeout(t); t = setTimeout(() => setShown(false), 2600 + s.length * 62); };
+    const on = (e: Event) => { const s = (e as CustomEvent<string>).detail; setText(s); setShown(true); clearTimeout(t); t = setTimeout(() => setShown(false), 3600 + s.length * 68); };
     window.addEventListener("zari:caption", on);
     return () => { window.removeEventListener("zari:caption", on); clearTimeout(t); };
   }, []);
@@ -118,7 +121,7 @@ export default function World({ onZari }: { onZari: () => void }) {
         ))}
       </div>
       <button ref={hit} className="zari-hit" onClick={onZari} aria-label="Talk to Zari, the guide" hidden={!built} />
-      <p ref={bubble} className="bubble" data-on={shown && ready} aria-live="polite">{text}</p>
+      <p ref={bubble} className="bubble" data-on={shown && ready} aria-live="polite">{text.split(" ").map((w, i) => <span key={i + w}>{w} </span>)}</p>
     </>
   );
 }
