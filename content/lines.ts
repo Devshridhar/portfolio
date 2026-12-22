@@ -1,7 +1,7 @@
 // What Zari says out loud, besides the `guide` lines in profile.ts.
 // After changing any line, run `node art/voice.mjs` to record it.
 export const lines = {
-  start: "Hi, I'm Zari. Welcome to the museum of Devshri Dhar. Scroll down and I'll take you through all five floors.",
+  start: "Hi, I'm Zari. Welcome to Devshri Dhar's museum. Scroll down for the tour, or click me and ask me anything.",
   back: "Back on the roof. Pick any floor, or ask me something.",
   "/about": "Floor five, About. Devshri studies computer science and AI at Rishihood University. The shelf up there is physics, chemistry, maths and biology, from school.",
   "/work": "Floor four, Work. Devshri is a Research Consultant at WorldQuant and CMO of East Vest, a start-up that makes Chanderi vests. Mine is a tribute.",

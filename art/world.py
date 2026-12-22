@@ -255,7 +255,7 @@ def city():
 
 # Billboards on the towers and signs in the atrium. The site draws real facts on them.
 # name, x, y, z, width, height, facing (degrees, 0 = towards the south)
-SIGNS = [("ad0", -36, 41, 21, 11, 17, 22), ("ad1", 23, 46, 27.5, 15, 8.5, -14), ("ad2", 41, 30, 17, 8, 14, -48), ("ad3", -43, 27, 15, 8, 12, 52), ("ad4", -30, 70, 33, 17, 8.5, 12)]
+SIGNS = [("ad0", -36, 41, 21, 11, 17, 22), ("ad1", 23, 46, 27.5, 15, 8.5, -14), ("ad2", 41, 30, 17, 8, 14, -48)]
 
 
 def name_sign():

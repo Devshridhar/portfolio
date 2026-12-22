@@ -12,7 +12,7 @@ function Medal({ tier }: { tier: string }) {
 }
 
 // A collectible card: tilts toward the pointer, opens the certificate on click.
-export default function Exhibit({ item, big = false }: { item: E; big?: boolean }) {
+export default function Exhibit({ item, big = false, row = false }: { item: E; big?: boolean; row?: boolean }) {
   const card = useRef<HTMLButtonElement>(null);
   const dlg = useRef<HTMLDialogElement>(null);
 
@@ -28,7 +28,7 @@ export default function Exhibit({ item, big = false }: { item: E; big?: boolean 
   const meta = [item.issuer, item.year].filter(Boolean).join(", ");
 
   return (
-    <div id={item.id} className={`case-wrap${big ? " big" : ""}`} data-focus={item.id} data-guide={item.guide}>
+    <div id={item.id} className={`case-wrap${big ? " big" : row ? " row" : ""}`} data-focus={item.id} data-guide={item.guide}>
       <button ref={card} className={`case ${item.medal ?? ""}`} aria-label={`${item.title}${item.issuer ? `, ${item.issuer}` : ""}. Open certificate`} onPointerMove={tilt} onPointerLeave={rest} onClick={() => dlg.current?.showModal()}>
         <div className="case-pic">
           {item.image ? <Image src={item.image} alt="" fill sizes={big ? "(max-width: 800px) 92vw, 46vw" : "(max-width: 800px) 46vw, 24vw"} /> : <Medal tier={item.medal ?? "gold"} />}

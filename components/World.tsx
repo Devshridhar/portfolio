@@ -27,13 +27,17 @@ export default function World({ onZari }: { onZari: () => void }) {
   const bubble = useRef<HTMLParagraphElement>(null);
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
-  const [text, setText] = useState("");
+  const [building, setBuilding] = useState(false), [built, setBuilt] = useState(false);
+  const [text, setText] = useState(""), [shown, setShown] = useState(false);
   const path = usePathname();
   const rooms = path !== "/";
 
   useEffect(() => {
     loadCores();
     window.dispatchEvent(new Event("cores"));
+    const root = document.documentElement;
+    // The page's parts stay hidden for the bots to carry in; the script in layout.tsx shows them anyway after 6 seconds.
+    const open = () => { delete root.dataset.intro; setBuilding(false); };
     let world: { dispose: () => void } | null = null, gone = false;
     const els = new Map([...layer.current!.children].map((e) => [(e as HTMLElement).dataset.id!, e as HTMLElement]));
     const onFrame = (ms: Marker[], z: { x: number; y: number; h: number }) => {
@@ -65,23 +69,23 @@ export default function World({ onZari }: { onZari: () => void }) {
     };
     import("@/world/engine").then(({ createWorld }) => {
       if (gone) return;
-      try { world = createWorld(canvas.current!, { onProgress: setProgress, onReady: () => { document.documentElement.dataset.world = "on"; setReady(true); }, onFrame, textures: TEXTURES }); }
-      catch { setProgress(-1); }
-    }).catch(() => setProgress(-1));
+      try { world = createWorld(canvas.current!, { onProgress: (k) => { if (k < 0) open(); setProgress(k); }, onReady: () => { root.dataset.world = "on"; setReady(true); setBuilding(root.dataset.intro === "on"); }, onBuilt: () => { open(); setBuilt(true); }, onFrame, textures: TEXTURES }); }
+      catch { open(); setProgress(-1); }
+    }).catch(() => { open(); setProgress(-1); });
     return () => { gone = true; world?.dispose(); };
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
-    const t = setTimeout(() => { gesture("wave"); if (!S.talking) say(path === "/" ? lines.start : lines[path as keyof typeof lines] ?? lines.back); }, 1500);
+    if (!built) return;
+    const t = setTimeout(() => { gesture("wave"); if (!S.talking) say(path === "/" ? lines.start : lines[path as keyof typeof lines] ?? lines.back); }, 700);
     return () => clearTimeout(t);
-    // Greets once, when the world first appears.
+    // Greets once, when the world first stands.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, [built]);
 
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
-    const on = (e: Event) => { const s = (e as CustomEvent<string>).detail; setText(s); clearTimeout(t); t = setTimeout(() => setText(""), 2600 + s.length * 62); };
+    const on = (e: Event) => { const s = (e as CustomEvent<string>).detail; setText(s); setShown(true); clearTimeout(t); t = setTimeout(() => setShown(false), 2600 + s.length * 62); };
     window.addEventListener("zari:caption", on);
     return () => { window.removeEventListener("zari:caption", on); clearTimeout(t); };
   }, []);
@@ -104,7 +108,8 @@ export default function World({ onZari }: { onZari: () => void }) {
   return (
     <>
       <canvas ref={canvas} className="world" data-on={ready} aria-hidden="true" />
-      {!ready && progress >= 0 && <p className="loading" role="status"><span style={{ transform: `scaleX(${progress})` }} />Powering up the museum</p>}
+      {!ready && progress >= 0 && <p className="loading" role="status"><span style={{ transform: `scaleX(${progress})` }} />{path === "/" ? "Calling the build crew" : "Powering up the museum"}</p>}
+      {building && <button className="btn ghost small skip-intro">Skip</button>}
       <div ref={layer} className="markers" data-on={rooms}>
         {IDS.map((id) => (
           <button key={id} data-id={id} className={id.startsWith("core-") ? "marker core" : "marker"} style={{ visibility: "hidden" }} onClick={() => pick(id)}>
@@ -112,8 +117,8 @@ export default function World({ onZari }: { onZari: () => void }) {
           </button>
         ))}
       </div>
-      <button ref={hit} className="zari-hit" onClick={onZari} aria-label="Talk to Zari, the guide" hidden={!ready} />
-      <p ref={bubble} className="bubble" data-on={!!text && ready} aria-live="polite">{text}</p>
+      <button ref={hit} className="zari-hit" onClick={onZari} aria-label="Talk to Zari, the guide" hidden={!built} />
+      <p ref={bubble} className="bubble" data-on={shown && ready} aria-live="polite">{text}</p>
     </>
   );
 }

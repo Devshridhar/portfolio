@@ -5,7 +5,8 @@ import { records, type Exhibit as Item } from "@/content/profile";
 
 export const metadata: Metadata = { title: "Awards" };
 
-// A card left alone on the last row takes the full width.
+// The strongest piece leads each category; a card left alone on the last row lies down to fill it.
+const order = (items: Item[]) => [...items.filter((i) => i.featured), ...items.filter((i) => !i.featured)];
 const lonely = (items: Item[]) => { const small = items.filter((i) => !i.featured); return small.length % 2 ? small.at(-1) : undefined; };
 
 export default function Records() {
@@ -22,7 +23,7 @@ export default function Records() {
           <h2>{w.title}</h2>
           <p>{w.intro}</p>
           <div className={w.compact ? "cases compact" : "cases"}>
-            {w.items.map((i) => <Exhibit key={i.id} item={i} big={i.featured || (!w.compact && i === lonely(w.items))} />)}
+            {order(w.items).map((i) => <Exhibit key={i.id} item={i} big={i.featured} row={!w.compact && i === lonely(w.items)} />)}
           </div>
         </section>
       ))}

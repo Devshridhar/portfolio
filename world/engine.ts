@@ -9,10 +9,11 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { S, reducedMotion } from "./state";
+import { S, gesture, reducedMotion } from "./state";
 import * as G from "./shaders";
 import { codeScreen, plainScreen, posterTexture, signTexture } from "./posters";
 import { createZari } from "./zari";
+import { createBuild, DONE, LIGHTS_ON } from "./build";
 
 // Same numbers as art/world.py.
 const S0 = 19, H = 6.4, INSET = 1.8;
@@ -35,7 +36,7 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const ease = (k: number) => k * k * (3 - 2 * k);
 
 export type Marker = { id: string; floor: number; x: number; y: number; show: boolean };
-export type Handlers = { onProgress: (k: number) => void; onReady: () => void; onFrame: (m: Marker[], zari: { x: number; y: number; h: number }) => void; textures: Record<string, string> };
+export type Handlers = { onProgress: (k: number) => void; onReady: () => void; onBuilt: () => void; onFrame: (m: Marker[], zari: { x: number; y: number; h: number }) => void; textures: Record<string, string> };
 
 export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
   const small = innerWidth < 800 || matchMedia("(pointer: coarse)").matches;
@@ -52,7 +53,19 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
   scene.environmentIntensity = 0.42;
 
   let clock = 0, powerAt = 0;
+  // The opening. `buildT` runs from 0 while the bots work; parts that don't take part read `builtT`.
+  const PARTS = ["rim", "signs", "L0"], buildT = { value: 1e3 }, builtT = { value: 1e3 }, movers: THREE.Mesh[] = [], boards: THREE.Mesh[] = [];
+  let build: ReturnType<typeof createBuild> | null = null, rate = 1, readyAt = 0;
   const T = { value: 0 }, power = { value: still ? 1 : 0 }, fogD = { value: 0.0095 };
+  // Anything the visitor does fast-forwards the opening.
+  const SKIP = ["scroll", "wheel", "touchmove", "keydown", "pointerdown"] as const;
+  const skip = () => { rate = 9; };
+  const built = () => {
+    build!.end(); build = null; buildT.value = 1e3;
+    for (const e of SKIP) removeEventListener(e, skip);
+    gesture("cheer"); on.onBuilt();
+  };
+
   const shared = { uT: T, uPower: power, uFog: fogD };
 
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), new THREE.ShaderMaterial({ vertexShader: G.skyVert, fragmentShader: G.skyFrag, uniforms: shared, side: THREE.BackSide, depthWrite: false })));
@@ -66,16 +79,16 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const texL = new THREE.TextureLoader();
   const markers: { id: string; floor: number; p: THREE.Vector3 }[] = [];
-  const lamps: { u: { value: number }; at: number }[] = [];
+  const lamps: { u: { value: number }; at: number; dark?: boolean }[] = [];
   let zari: ReturnType<typeof createZari> | null = null, coreProto: THREE.Object3D | null = null, disposed = false;
   let screen: ReturnType<typeof codeScreen> | null = null;
   const cores: THREE.Object3D[] = [];
 
-  const lamp = (at: number) => { const u = { value: still ? 1 : 0 }; lamps.push({ u, at }); return u; };
+  const lamp = (at: number, dark = false) => { const u = { value: still ? 1 : 0 }; lamps.push({ u, at, dark }); return u; };
 
   function dress(root: THREE.Object3D, name: string, light: THREE.Texture | null, floor: number) {
-    const uOn = lamp(floor < 0 ? 0.1 : 0.35 + floor * 0.16);
-    const glow = (gain: number, flick: number) => new THREE.ShaderMaterial({ vertexShader: G.glowVert, fragmentShader: G.glowFrag, uniforms: { ...shared, uOn, uGain: { value: gain }, uFlick: { value: flick } } });
+    const uOn = lamp(floor < 0 ? 0.1 : 0.35 + floor * 0.16), uBuild = PARTS.includes(name) ? buildT : builtT;
+    const glow = (gain: number, flick: number) => new THREE.ShaderMaterial({ vertexShader: G.glowVert, fragmentShader: G.glowFrag, uniforms: { ...shared, uOn, uBuild, uGain: { value: gain }, uFlick: { value: flick } } });
     const pics: THREE.Mesh[] = [];
     root.traverse((o) => {
       if (o.name.startsWith("hot_")) { markers.push({ id: o.name.slice(4), floor: floor + 1, p: o.getWorldPosition(new THREE.Vector3()) }); return; }
@@ -89,8 +102,10 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
       } else if (m.name === "signs_glow_win") { const g = glow(1.32, 0); g.uniforms.uFog = { value: 0.002 }; m.material = g; } // the name: haze must not grey it
       else if (m.name.includes("_glow_")) m.material = m.name.endsWith("neon") ? glow(2.6, 0.5) : glow(name === "rim" ? 1.5 : 0.95, 0);
       else if (n === "city") m.material = new THREE.ShaderMaterial({ vertexShader: G.cityVert, fragmentShader: G.cityFrag, uniforms: { ...shared } });
-      else m.material = new THREE.ShaderMaterial({ vertexShader: G.matteVert, fragmentShader: G.matteFrag, side: THREE.DoubleSide, uniforms: { ...shared, uOn, uL: { value: light } } });
+      else m.material = new THREE.ShaderMaterial({ vertexShader: G.matteVert, fragmentShader: G.matteFrag, side: THREE.DoubleSide, uniforms: { ...shared, uOn, uBuild, uL: { value: light } } });
+      if (PARTS.includes(name) && !m.name.startsWith("pic_") && !m.name.includes("_live_")) movers.push(m);
     });
+    if (name === "signs") boards.push(...pics);
     for (const m of pics) {
       const id = m.name.slice(4);
       const ad = (map: THREE.Texture, gain: number, lines: number) => { m.material = new THREE.ShaderMaterial({ vertexShader: G.adVert, fragmentShader: G.adFrag, side: THREE.DoubleSide, uniforms: { ...shared, uOn, uMap: { value: map }, uGain: { value: gain }, uSeed: { value: (id.charCodeAt(id.length - 1) % 9) / 9 + 0.05 }, uLines: { value: lines } } }); };
@@ -137,8 +152,15 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
     zari = createZari(body);
     placeCores();
     S.ready = true;
-    powerAt = clock;
+    readyAt = powerAt = clock;
+    if (document.documentElement.dataset.intro === "on" && !still && scrollY < 40) { // reloaded halfway down: no opening
+      buildT.value = 0; powerAt = clock + 1e6;
+      build = createBuild(scene, movers, boards, buildT);
+      for (const e of SKIP) addEventListener(e, skip, { passive: true });
+      gesture("point");
+    }
     on.onReady();
+    if (!build) on.onBuilt();
     for (const [n, f] of rest) await bake(n, f);
   })().catch((e) => { console.error("World failed to load", e); on.onProgress(-1); });
 
@@ -162,7 +184,7 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
   cars.frustumCulled = false; add(cars);
 
   // The core: a hologram down the middle of the atrium, with a slot for each collected data core
-  const holoU = (c: string) => ({ uT: T, uOn: lamp(0.9), uC: { value: new THREE.Color(c) } });
+  const holoU = (c: string) => ({ uT: T, uOn: lamp(0.9, true), uC: { value: new THREE.Color(c) } });
   const holo = (c: string) => new THREE.ShaderMaterial({ vertexShader: G.holoVert, fragmentShader: G.holoFrag, uniforms: holoU(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const heart = new THREE.Group(); heart.position.y = -H * 5 + 1.2; scene.add(heart);
   const hoops = [2.1, 1.65, 1.2].map((r, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 8, 72), holo(ACCENT[i])); heart.add(m); return m; });
@@ -171,7 +193,7 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 1.4, 40, 40, 1, true), beamMat); beam.position.y = -H * 5 + 20; beam.scale.y = -1; scene.add(beam);
 
   // The ring over the museum wears the colour of Zari's mood
-  const ringU = { uT: T, uOn: lamp(0), uC: { value: new THREE.Color(MOOD.calm) } }, ringTo = new THREE.Color();
+  const ringU = { uT: T, uOn: lamp(0, true), uC: { value: new THREE.Color(MOOD.calm) } }, ringTo = new THREE.Color();
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShaderMaterial({ vertexShader: G.planeVert, fragmentShader: G.ringFrag, uniforms: ringU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   ring.position.set(-1.4, 18.6, -31.5); scene.add(ring);
 
@@ -238,9 +260,10 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
 
     // Power-up: the building lights floor by floor from the roof down.
     if (S.ready && !still) {
-      const k = clock - powerAt;
-      power.value = Math.min(1, k / 1.1);
-      for (const l of lamps) { const q = Math.max(0, Math.min(1, (k - 0.3 - l.at * 1.5) / 0.35)); l.u.value = q < 1 && q > 0 ? q * (Math.sin(k * 60) > -0.3 ? 1 : 0.35) : q; }
+      if (build) { buildT.value += dt * rate; if (buildT.value > LIGHTS_ON && powerAt > clock) powerAt = clock; }
+      const k = clock - powerAt, work = build ? 0.42 : 0; // dim work lights while the crew is busy
+      power.value = Math.max(work, Math.min(1, k / 1.1));
+      for (const l of lamps) { const q = Math.max(0, Math.min(1, (k - 0.3 - l.at * 1.5) / 0.35)); l.u.value = Math.max(l.dark ? 0 : work, q < 1 && q > 0 ? q * (Math.sin(k * 60) > -0.3 ? 1 : 0.35) : q); }
     } else if (S.ready) for (const l of lamps) l.u.value = 1;
 
     // Camera
@@ -254,7 +277,7 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
     const portrait = W < 800;
     const a = mix(A.a, B.a, k), read = portrait ? 0 : THREE.MathUtils.clamp((panel - 0.34) / 0.16, 0, 1), // 1 on a room page, where half the screen is text
       rr = mix(A.r, B.r, k) - (portrait && fl > 0.5 ? 1.6 : 0) - read * 3.4, roof = Math.max(0, 1 - fl);
-    const intro = still ? 0 : Math.pow(Math.max(0, 1 - (clock - powerAt) / 3.2), 3) * (S.ready ? 1 : 0) + (S.ready ? 0 : 1);
+    const intro = still ? 0 : Math.pow(Math.max(0, 1 - (clock - readyAt) / (build ? 5.5 : 3.2)), 3) * (S.ready ? 1 : 0) + (S.ready ? 0 : 1);
     const pan = (drift - 0.5) * 2.2 * (1 - roof);
     f.set(Math.sin(a), 0, -Math.cos(a)); r.set(Math.cos(a), 0, Math.sin(a));
     pos.copy(f).multiplyScalar(rr - intro * 5 * roof).addScaledVector(r, pan * 0.9 + mix(-3, 0, 1 - roof)); pos.y = mix(A.y, B.y, k) + intro * 9 * roof;
@@ -275,7 +298,7 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
     if (zari) {
       const z = zari.root, sc = mix(A.zs, B.zs, k) * (portrait ? 0.78 - roof * 0.2 : 1 - read * 0.24);
       const zx = portrait ? mix(1.05, -0.95, 1 - roof) : mix(A.zx * Math.min(1, W / Hh / 1.7), B.zx, k) - read * 0.12;
-      zp.copy(cam.position).addScaledVector(f, mix(A.zd, B.zd, k)).addScaledVector(r, zx).addScaledVector(u, mix(A.zy, B.zy, k) * (portrait ? 0.92 - roof * 0.44 : 1 + read * 0.02) - intro * 6);
+      zp.copy(cam.position).addScaledVector(f, mix(A.zd, B.zd, k)).addScaledVector(r, zx).addScaledVector(u, mix(A.zy, B.zy, k) * (portrait ? 0.92 - roof * 0.5 : 1 + read * 0.02) - intro * 6);
       if (!z.userData.set) { z.position.copy(zp); z.userData.set = 1; }
       z.position.lerp(zp, still ? 1 : 1 - Math.exp(-dt * 7));
       z.scale.setScalar(sc);
@@ -290,6 +313,7 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
     }
 
     ringU.uC.value.lerp(ringTo.set(MOOD[S.mood]), 1 - Math.exp(-dt * 6));
+    if (build) { if (buildT.value > DONE) built(); else build.frame(cam, W, Hh); }
     camU.value.copy(cam.position); rainA.value = mix(0.13, 0.42, roof);
     for (let i = 0; i < CARS; i++) {
       const l = lanes[i], an = l.a + (still ? 0 : (clock * l.v) / l.r);
@@ -326,7 +350,7 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
     }
 
     // Slow machine: drop sharpness first, then the glow.
-    if (S.ready && clock - powerAt > 5) {
+    if (S.ready && !build && clock - powerAt > 5) {
       seen++; if (real > 30) slow++;
       if (seen > 120) {
         if (slow > 60) { if (dpr > 0.9) { dpr = Math.max(0.85, dpr * 0.75); resize(); } else bloom.enabled = false; }
@@ -339,7 +363,7 @@ export function createWorld(canvas: HTMLCanvasElement, on: Handlers) {
   return {
     stats: () => renderer.info,
     dispose() {
-      disposed = true; cancelAnimationFrame(raf); removeEventListener("resize", resize); removeEventListener("pointermove", onPtr);
+      disposed = true; cancelAnimationFrame(raf); build?.end(); for (const e of SKIP) removeEventListener(e, skip); removeEventListener("resize", resize); removeEventListener("pointermove", onPtr);
       scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); const mt = m.material as THREE.Material | undefined; mt?.dispose?.(); });
       composer.dispose(); renderer.dispose();
     },

@@ -26,9 +26,13 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d);
 #include <colorspace_fragment>
 }`;
 
+// During the opening each piece flies from aFrom.xyz to its place, starting at aFrom.w seconds.
+const fly = `attribute vec4 aFrom; uniform float uBuild; vec3 fly(vec3 w){ float k=1.-clamp((uBuild-aFrom.w)/1.25,0.,1.); return w+aFrom.xyz*k*k*k; }`;
+const hide = `if(uBuild<aFrom.w) gl_Position=vec4(2.,2.,2.,1.);`;
+
 const fog = `float fogK(float dist){ return 1.-exp(-pow(dist*uFog,1.35)); }`;
 
-export const matteVert = `attribute vec3 color; varying vec2 vUv; varying vec3 vC,vW; void main(){ vUv=uv; vC=color; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const matteVert = `${fly} attribute vec3 color; varying vec2 vUv; varying vec3 vC,vW; void main(){ vUv=uv; vC=color; vec4 w=modelMatrix*vec4(position,1.); w.xyz=fly(w.xyz); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; ${hide} }`;
 export const matteFrag = `uniform sampler2D uL; uniform float uFog,uOn; varying vec2 vUv; varying vec3 vC,vW; ${skyFn} ${fog}
 void main(){ vec3 l=texture2D(uL,vUv).rgb*3.; 
  float grime=.94+.1*vn(vW.xz*.35+vW.y*.4);
@@ -39,7 +43,7 @@ void main(){ vec3 l=texture2D(uL,vUv).rgb*3.;
 #include <colorspace_fragment>
 }`;
 
-export const glowVert = `attribute vec3 color; varying vec3 vC,vW; void main(){ vC=color; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const glowVert = `${fly} attribute vec3 color; varying vec3 vC,vW; void main(){ vC=color; vec4 w=modelMatrix*vec4(position,1.); w.xyz=fly(w.xyz); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; ${hide} }`;
 export const glowFrag = `uniform float uFog,uOn,uGain,uFlick; varying vec3 vC,vW; ${skyFn} ${fog}
 void main(){ float cell=h21(floor(vW.xz*.4)+floor(vW.y*.35)); 
  float f=mix(1., step(.06,fract(sin(floor(uT*9.)+cell*91.)*4375.)) , uFlick*step(.965,cell));
@@ -55,7 +59,7 @@ void main(){ vec3 n=normalize(vN); float ax=abs(n.x); vec2 p=vec2(ax>.5?vW.z:vW.
  vec2 tower=floor(vW.xz*vec2(ax>.5?1.:.08,ax>.5?.08:1.)*.5); float id=h21(floor(vW.xz/9.)+7.);
  vec2 size=mix(vec2(.62,1.15),vec2(1.5,.8),step(.6,id)); vec2 g=p/size; vec2 c=floor(g), f=fract(g);
  float r=h21(c+id*31.), row=h21(vec2(c.y,id*17.));
- float lit=step(.70,r); lit=max(lit,step(.93,row)*step(.12,r)); lit*=step(.03,fract(r*7.+floor(uT*.13+r*9.)*.37));
+ float lit=step(.82,r); lit=max(lit,step(.96,row)*step(.2,r)); lit*=step(.03,fract(r*7.+floor(uT*.13+r*9.)*.37));
  vec2 aa=max(fwidth(g),vec2(1e-4)); // never 0: smoothstep over a zero range is NaN, and bloom spreads NaN over the whole frame
  vec2 m=smoothstep(vec2(.14),vec2(.14)+aa,f)*(1.-smoothstep(vec2(.86)-aa,vec2(.86),f));
  float mask=mix(m.x*m.y,.5,smoothstep(.35,1.1,max(aa.x,aa.y)));
@@ -63,7 +67,7 @@ void main(){ vec3 n=normalize(vN); float ax=abs(n.x); vec2 p=vec2(ax>.5?vW.z:vW.
  float side=step(abs(n.y),.5);
  vec3 base=vec3(.012,.022,.032)+vec3(.02,.06,.085)*max(0.,dot(n,normalize(vec3(-.3,.5,.8))));
  base+=mix(vec3(.02,.09,.14),vec3(.16,.02,.07),step(.5,id))*exp(-max(vW.y+2.,0.)*.11)*side;
- vec3 o=base+col*lit*mask*side*mix(.25,.9,fract(r*5.))*uPower;
+ vec3 o=base+col*lit*mask*side*mix(.18,.8,fract(r*5.))*uPower*mix(.4,1.,smoothstep(6.,30.,abs(vW.x+1.4)));
  vec3 v=vW-cameraPosition; o=mix(o,skyAt(normalize(v)),fogK(length(v)));
  gl_FragColor=vec4(o,1.);
 #include <tonemapping_fragment>

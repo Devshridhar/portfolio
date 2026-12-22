@@ -19,15 +19,15 @@ export default function Home() {
     <>
       <section className="hero">
         <h1>{profile.name}</h1>
-        <p>
+        <p data-piece>
           Research Consultant at WorldQuant (Expert level) and CMO at East Vest. B.Tech CS &amp; AI student who designs
           and builds for the web. Open to full-time roles.
         </p>
-        <div className="actions">
+        <div className="actions" data-piece>
           <Start />
           <Link className="btn ghost" href="/work">See my work</Link>
         </div>
-        <p className="cue">Scroll to ride down through the museum</p>
+        <p className="cue" data-piece>Scroll to ride down through the museum</p>
       </section>
       {rooms.map((r, i) => (
         <section key={r.href} className="stop" data-stop={i + 1}>

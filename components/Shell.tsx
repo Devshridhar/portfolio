@@ -94,8 +94,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <World onZari={() => { setChat((c) => !c); blip("tick"); }} />
       <a className="skip" href="#content">Skip to content</a>
       <header className="top">
-        <Link href="/" className="brand">{profile.name}</Link>
-        <div className="top-right">
+        <Link href="/" className="brand" data-piece>{profile.name}</Link>
+        <div className="top-right" data-piece>
           <span className="cores" data-full={cores === 5} title="Data cores found. One is hidden on every floor">
             {[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < cores} aria-hidden="true" />)}
             <span className="sr">{cores} of 5 data cores found</span>
@@ -110,7 +110,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <a className="btn solid small" href={`mailto:${profile.email}`}>Email me</a>
         </div>
       </header>
-      <nav className="lift" aria-label="Floors">
+      <nav className="lift" data-piece aria-label="Floors">
         {[{ href: "/", title: "Roof" }, ...rooms].map((r, i) => (
           <Link key={r.href} href={r.href} aria-current={path === r.href ? "page" : undefined} data-here={lift === i} onClick={() => blip("lift")}>
             <b aria-hidden="true">{FLOOR_NO[i]}</b><span>{r.title}</span>
@@ -118,6 +118,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         ))}
         <i className="lift-car" style={{ "--at": lift } as React.CSSProperties} aria-hidden="true" />
       </nav>
+      {!chat && <button className="ask" data-piece onClick={() => { setChat(true); blip("tick"); }}><i aria-hidden="true" /><span>Ask Zari</span></button>}
       <main id="content" key={path} data-room={path !== "/"}>{children}</main>
       {chat && <Chat home={path === "/"} onClose={() => setChat(false)} />}
     </>
