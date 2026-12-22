@@ -12,7 +12,7 @@ Everything on the site lives in `content/profile.ts`.
 | Name | Value |
 | --- | --- |
 | `GEMINI_API_KEY` | Google AI key used by the guide's chat |
-| `GEMINI_MODEL` | optional, defaults to `gemini-flash-lite-latest` |
+| `GEMINI_MODEL` | optional, defaults to `gemini-3.5-flash-lite` |
 
 ## Run locally
 ```bash

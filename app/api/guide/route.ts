@@ -1,6 +1,6 @@
 import { profile, work, education, skills, records } from "@/content/profile";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 // Text-to-speech, best first. The free tier has small limits; when they run out the answer stays as text.
 const TTS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];

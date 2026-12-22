@@ -122,7 +122,7 @@ def plant(b, x, y, z, s=1.0, seed=4):
             for u in (0, 1): f.append((i * 3 + u, i * 3 + u + 1, i * 3 + u + 4, i * 3 + u + 3))
         lf = obj(f"leaf{k}", v, f, F("leaf"))
         for pp in lf.data.polygons: pp.use_smooth = True
-        bk = obj(f"leafb{k}", [(a_, b_, c_ - 0.002) for a_, b_, c_ in v], [tuple(reversed(q_)) for q_ in f], F("leaf"))
+        bk = obj(f"leafb{k}", [(a_, b_, c_ + 0.002) for a_, b_, c_ in v], [tuple(reversed(q_)) for q_ in f], F("leaf"))
         for pp in bk.data.polygons: pp.use_smooth = True
         b.add(lf, bk)
 

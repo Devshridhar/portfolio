@@ -83,7 +83,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       clearTimeout(t);
       const line = el?.dataset.guide;
       if (!line || line === last) return;
-      t = setTimeout(() => { if (S.talking || document.querySelector(".chat")) return; last = line; if (el!.dataset.focus) S.focus = el!.dataset.focus; say(line); }, 550);
+      t = setTimeout(() => { if (document.querySelector(".chat")) return; last = line; if (el!.dataset.focus) S.focus = el!.dataset.focus; say(line); }, 550);
     };
     document.addEventListener("pointerover", over);
     return () => { document.removeEventListener("pointerover", over); clearTimeout(t); };
