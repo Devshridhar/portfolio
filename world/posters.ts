@@ -31,7 +31,7 @@ const candles: Draw = (g, w, h) => {
 };
 
 const ADS: Record<string, [number, number, Draw]> = {
-  ad0: [512, 792, poster("#ffe11a", "#0a0f13", [["TOP"], ["500"], ["of 15,000+"], ["CodeSprint 2026"]], stripes("#0a0f13"))],
+  ad0: [512, 792, poster("#ffe11a", "#0a0f13", [["TOP"], ["50", 275], ["of 15,000+"], ["CodeSprint 2026"]], stripes("#0a0f13"))],
   ad1: [1024, 580, poster("#0d6fd0", "#ffffff", [["Research Consultant", 130], ["WorldQuant"], ["Expert level", 110]], candles)],
   ad2: [512, 896, poster("#e0203a", "#fff4f4", [["EAST"], ["VEST"], ["Devshri Dhar"], ["CMO", 170]], stripes("#7d0a1d"))],
   ad4: [1024, 512, (g, w, h) => {
