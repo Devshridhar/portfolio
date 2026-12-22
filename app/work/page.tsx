@@ -1,7 +1,6 @@
-import Room from "@/components/Room";
-import Title from "@/components/Title";
 import type { Metadata } from "next";
 import Link from "next/link";
+import Next from "@/components/Next";
 import { records, work } from "@/content/profile";
 
 export const metadata: Metadata = { title: "Work" };
@@ -11,47 +10,29 @@ const job = work.find((w) => w.id === "worldquant")!;
 
 export default function Work() {
   return (
-    <Room>
-      <section className="room first">
-        <Title as="h1">Work</Title>
-        <p className="lead" data-a="rise">Where I spend my time now, newest first.</p>
-      </section>
-
-      <section className="room">
-        <div className="timeline">
-          <span className="spine" data-a="draw" aria-hidden="true" />
-          <ol>
-          {work.map((w) => (
-            <li key={w.id} className="stop job" data-a="rise" data-guide={w.guide}>
-              <span className="stop-when">{w.when}</span>
-              <h2>{w.org}</h2>
-              <p className="job-role">{w.role}</p>
-              <p>{w.description}</p>
-              {"link" in w && w.link && (
-                <p><a className="inline-link" href={w.link.href} target="_blank" rel="noreferrer">{w.link.label}</a></p>
-              )}
-            </li>
-          ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="room">
-        <Title as="h2">The WorldQuant climb</Title>
-        <p className="room-intro" data-a="rise">Three levels of the WorldQuant Challenge, then the job itself.</p>
-        <div className="ladder">
-          {ladder.map((l, i) => (
-            <Link key={l.id} href="/records#achievements" className={`rung ${l.medal}`} data-a="rise" data-speed={0.04 * (i + 1)} data-guide={l.guide}>
-              <span className="rung-tier">{l.medal}</span>
-              <span className="rung-note">Challenge level</span>
-            </Link>
-          ))}
-          <div className="rung job" data-a="rise" data-guide={job.guide}>
-            <span className="rung-tier">Research Consultant</span>
-            <span className="rung-note">{job.role.replace("Research Consultant, ", "")}, {job.when.toLowerCase()}</span>
-          </div>
-        </div>
-      </section>
-    </Room>
+    <article className="panel">
+      <h1>Work</h1>
+      <p className="lead">Where I spend my time now, newest first.</p>
+      <ol className="rows">
+        {work.map((w) => (
+          <li key={w.id} id={w.id} data-focus={w.id} data-guide={w.guide}>
+            <h2>{w.org.replace("E-Cell", "E-\u2060Cell")}</h2>
+            <p className="role">{w.role}</p>
+            <p>{w.description}</p>
+            {"link" in w && w.link && <p><a className="inline-link" href={w.link.href} target="_blank" rel="noreferrer">{w.link.label}</a></p>}
+            <span className="when">{w.when}</span>
+          </li>
+        ))}
+      </ol>
+      <h2>The WorldQuant climb</h2>
+      <p>Three levels of the WorldQuant Challenge, then the job itself.</p>
+      <ol className="climb">
+        {ladder.map((l) => (
+          <li key={l.id} className={l.medal}><Link href="/records#achievements" data-guide={l.guide}><strong>{l.medal}</strong>Challenge level</Link></li>
+        ))}
+        <li className="job"><span><strong>Research Consultant</strong>{job.role.replace("Research Consultant, ", "")}, {job.when.replace("Since", "since")}</span></li>
+      </ol>
+      <Next from="/work" />
+    </article>
   );
 }

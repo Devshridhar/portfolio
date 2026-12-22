@@ -1,6 +1,6 @@
 # Devshri Dhar: portfolio
 
-A multi-page 3D "museum" portfolio: Next.js, a ray-marched liquid guide (raw WebGL), GSAP + Lenis scroll animation, and a Gemini-powered chat.
+A multi-page 3D portfolio: a white museum sunk into a neon city, one floor per page, with Zari, a robot guide who talks. Next.js, three.js and Lenis; models and light come from Blender scripts; chat and speech from Gemini.
 
 ## Edit the content
 Everything on the site lives in `content/profile.ts`.
@@ -19,3 +19,24 @@ Everything on the site lives in `content/profile.ts`.
 npm install
 npm run dev
 ```
+
+## Change the 3D world
+The models are Python scripts in `art/`, run by Blender without opening it. From `art/`:
+```bash
+blender -b --factory-startup -P zari.py -- ../bake/zari.glb
+```
+```bash
+for p in city signs rim L0 L1 L2 L3 L4 P0 P1 P2 P3 P4; do blender -b --factory-startup -P bake.py -- $p 2048 200 ../bake; done
+```
+`L0` to `L4` are the floors' walls and `P0` to `P4` what stands in the rooms. A full bake takes about half an hour on an M5. Then, from the project folder, pack it for the web:
+```bash
+node art/pack.mjs bake
+```
+The live parts (sky, rain, ring, camera) are in `world/`.
+
+## Zari's voice
+Her fixed lines are in `content/lines.ts` and in each item's `guide` text. After changing one, record it (free Gemini quota is small, so rerun the next day if it stops):
+```bash
+node --env-file=.env.local art/voice.mjs
+```
+Lines without a recording are read by the visitor's own device.

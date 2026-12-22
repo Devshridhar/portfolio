@@ -11,49 +11,32 @@ function Medal({ tier }: { tier: string }) {
   );
 }
 
-// A glass case: tilts toward the pointer, opens into a full view on click.
+// A collectible card: tilts toward the pointer, opens the certificate on click.
 export default function Exhibit({ item, big = false }: { item: E; big?: boolean }) {
   const card = useRef<HTMLButtonElement>(null);
   const dlg = useRef<HTMLDialogElement>(null);
 
   const tilt = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
     const r = card.current!.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    card.current!.style.setProperty("--rx", `${-y * 10}deg`);
-    card.current!.style.setProperty("--ry", `${x * 12}deg`);
+    card.current!.style.setProperty("--rx", `${-y * 7}deg`);
+    card.current!.style.setProperty("--ry", `${x * 8}deg`);
     card.current!.style.setProperty("--gx", `${(x + 0.5) * 100}%`);
-    card.current!.style.setProperty("--gy", `${(y + 0.5) * 100}%`);
   };
-  const rest = () => {
-    card.current!.style.setProperty("--rx", "0deg");
-    card.current!.style.setProperty("--ry", "0deg");
-  };
+  const rest = () => { card.current!.style.setProperty("--rx", "0deg"); card.current!.style.setProperty("--ry", "0deg"); };
+  const meta = [item.issuer, item.year].filter(Boolean).join(", ");
 
   return (
-    <div className={`case-wrap${big ? " big" : ""}`} data-a="case-in">
-      <button
-        ref={card}
-        className={`case${big ? " big" : ""}`}
-        aria-label={`${item.title}${item.issuer ? `, ${item.issuer}` : ""}. Open certificate`}
-        data-a="case"
-        data-guide={item.guide}
-        onPointerMove={tilt}
-        onPointerLeave={rest}
-        onClick={() => dlg.current?.showModal()}
-      >
+    <div id={item.id} className={`case-wrap${big ? " big" : ""}`} data-focus={item.id} data-guide={item.guide}>
+      <button ref={card} className={`case ${item.medal ?? ""}`} aria-label={`${item.title}${item.issuer ? `, ${item.issuer}` : ""}. Open certificate`} onPointerMove={tilt} onPointerLeave={rest} onClick={() => dlg.current?.showModal()}>
         <div className="case-pic">
-          {item.image ? (
-            <Image src={item.image} alt="" fill sizes={big ? "(max-width: 800px) 90vw, 50vw" : "(max-width: 800px) 90vw, 30vw"} />
-          ) : (
-            <Medal tier={item.medal ?? "gold"} />
-          )}
+          {item.image ? <Image src={item.image} alt="" fill sizes={big ? "(max-width: 800px) 92vw, 46vw" : "(max-width: 800px) 46vw, 24vw"} /> : <Medal tier={item.medal ?? "gold"} />}
         </div>
         <div className="plaque">
-          {item.medal && <span className={`tier ${item.medal}`}>{item.medal}</span>}
           <h3>{item.title}</h3>
-          {(item.issuer || item.year) && <p>{[item.issuer, item.year].filter(Boolean).join(", ")}</p>}
+          {meta && <p>{meta}</p>}
         </div>
-        <span className="glare" aria-hidden="true" />
       </button>
 
       <dialog ref={dlg} className="viewer" data-lenis-prevent onClick={(e) => e.target === dlg.current && dlg.current?.close()}>
@@ -67,10 +50,10 @@ export default function Exhibit({ item, big = false }: { item: E; big?: boolean 
           </div>
           <div className="viewer-text">
             <h2>{item.title}</h2>
-            {(item.issuer || item.year) && <p className="viewer-meta">{[item.issuer, item.year].filter(Boolean).join(", ")}</p>}
+            {meta && <p className="viewer-meta">{meta}</p>}
             <p>{item.description}</p>
             {item.link && <a className="inline-link" href={item.link.href} target="_blank" rel="noreferrer">{item.link.label}</a>}
-            <button onClick={() => dlg.current?.close()}>Close</button>
+            <button className="btn ghost small" onClick={() => dlg.current?.close()}>Close</button>
           </div>
         </div>
       </dialog>

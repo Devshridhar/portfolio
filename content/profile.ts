@@ -9,7 +9,7 @@ export type Exhibit = {
   image?: string; // path under /public; leave out for no picture
   medal?: "gold" | "silver" | "bronze";
   description: string;
-  guide: string; // what the liquid guide says when you hover the card
+  guide: string; // what Zari says about it; run art/voice.mjs after changing one
   featured?: boolean;
   link?: { label: string; href: string };
 };
@@ -186,6 +186,6 @@ export const rooms = [
   { href: "/about", title: "About", line: "Who I am and where I studied." },
   { href: "/work", title: "Work", line: "East Vest, WorldQuant and freelance." },
   { href: "/skills", title: "Skills", line: "What I build with." },
-  { href: "/records", title: "Awards", line: "Every certificate and medal, in glass." },
+  { href: "/records", title: "Awards", line: "Every certificate and medal." },
   { href: "/contact", title: "Contact", line: "How to reach me." },
 ];
