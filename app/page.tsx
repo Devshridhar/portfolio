@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Start from "@/components/Start";
-import { education, profile, records, rooms, skills, work } from "@/content/profile";
+import { education, profile, rooms, skills, work } from "@/content/profile";
 
-const all = records.flatMap((w) => w.items);
 const [wq, ev] = work;
 
 // What each floor's card says on the way down.
@@ -10,7 +9,7 @@ const floors: Record<string, { facts: string[] }> = {
   "/about": { facts: education.map((e) => `${e.school}: ${e.detail}`) },
   "/work": { facts: [`${wq.role}, ${wq.org}`, `${ev.role}, ${ev.org}`, "Organising team for two E-Cell events"] },
   "/skills": { facts: skills.map((s) => s.name) },
-  "/records": { facts: ["CodeSprint 2026: Top 500 of 15,000+", "WorldQuant Challenge: Gold, Silver and Bronze", `${all.length} certificates and medals in total`] },
+  "/records": { facts: ["CodeSprint 2026: Top 500 of 15,000+", "WorldQuant Challenge: Gold, Silver and Bronze", "School gold medals: sportsman (tug of war) and presenter"] },
   "/contact": { facts: [profile.email, profile.links.map((l) => l.label).join(", ")] },
 };
 

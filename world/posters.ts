@@ -33,9 +33,18 @@ const candles: Draw = (g, w, h) => {
 const ADS: Record<string, [number, number, Draw]> = {
   ad0: [512, 792, poster("#ffe11a", "#0a0f13", [["TOP"], ["500"], ["of 15,000+"], ["CodeSprint 2026"]], stripes("#0a0f13"))],
   ad1: [1024, 580, poster("#0d6fd0", "#ffffff", [["Research Consultant", 130], ["WorldQuant"], ["Expert level", 110]], candles)],
-  ad2: [512, 896, poster("#e0203a", "#fff4f4", [["EAST"], ["VEST"], ["Chanderi vests"], ["Devshri Dhar, CMO"]], stripes("#7d0a1d"))],
-  ad3: [512, 768, poster("#e9f3f7", "#0b1b26", [["नई"], ["दिल्ली"], ["New Delhi"]], (g, w, h) => { g.fillStyle = "#2ea8ff"; g.beginPath(); g.arc(w * 0.72, h * 0.86, w * 0.42, 0, 7); g.fill(); })],
-  ad4: [1024, 512, poster("#0a141b", "#8fd8ff", [["Open to work"], ["Full-time first, then internships, then freelance"]], (g, w, h) => { g.strokeStyle = "#2ea8ff"; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28); })],
+  ad2: [512, 896, poster("#e0203a", "#fff4f4", [["EAST"], ["VEST"], ["Devshri Dhar"], ["CMO", 170]], stripes("#7d0a1d"))],
+  ad4: [1024, 512, (g, w, h) => {
+    g.fillStyle = "#17120a"; g.fillRect(0, 0, w, h);
+    const x = w * 0.17, y = h * 0.6, r = h * 0.25; // a medal on its ribbon
+    g.fillStyle = "#ff2b4a"; g.beginPath(); g.moveTo(x - r, 0); g.lineTo(x - r * 0.3, 0); g.lineTo(x + r * 0.35, y - r * 0.7); g.lineTo(x - r * 0.35, y - r * 0.7); g.fill();
+    g.fillStyle = "#c81c38"; g.beginPath(); g.moveTo(x + r, 0); g.lineTo(x + r * 0.3, 0); g.lineTo(x - r * 0.35, y - r * 0.7); g.lineTo(x + r * 0.35, y - r * 0.7); g.fill();
+    g.fillStyle = "#e0a02c"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.fillStyle = "#ffd564"; g.beginPath(); g.arc(x, y, r * 0.8, 0, 7); g.fill();
+    g.fillStyle = "#17120a"; g.font = `700 ${r * 1.15}px ${face()}`; g.textAlign = "center"; g.fillText("1", x, y + r * 0.4); g.textAlign = "left";
+    g.fillStyle = "#ffd564"; let t = h * 0.12;
+    for (const l of ["School gold medalist", "Sportsman", "Presenter"]) t += fit(g, l, w * 0.35, t, w * 0.59, 700, 150) + h * 0.06;
+  }],
 };
 const BLADES: [string, string, string][] = [["Python", "#ff2b4a", "#fff"], ["Museum", "#2ea8ff", "#04121c"], ["UI/UX", "#ffe11a", "#0a0f13"], ["East Vest", "#ff2b4a", "#fff"], ["Web design", "#2ea8ff", "#04121c"], ["संग्रहालय", "#ffe11a", "#0a0f13"], ["Chess", "#2ea8ff", "#04121c"], ["Code", "#ff2b4a", "#fff"], ["नमस्ते", "#2ea8ff", "#04121c"]];
 

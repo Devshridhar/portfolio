@@ -139,7 +139,7 @@ main[data-room="true"]::before { content: ""; position: fixed; z-index: 1; top: 
 .case.gold { background: #5d4617; } .case.silver { background: #45545c; } .case.bronze { background: #57341f; }
 .case-pic { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #dfe7ea; } .big .case-pic { aspect-ratio: 16 / 9; }
 .case-pic img { object-fit: contain; }
-#vastram .case-pic img, #tug-of-war .case-pic img { object-fit: cover; }
+#vastram .case-pic img, #tug-of-war .case-pic img, #presenter .case-pic img { object-fit: cover; }
 .case-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent calc(var(--gx) - 18%), rgba(255, 255, 255, .28) var(--gx), transparent calc(var(--gx) + 18%)); opacity: 0; transition: opacity .25s; } .case:hover .case-pic::after { opacity: 1; }
 .plaque { padding: 16px 8px 12px; } .plaque h3 { font-size: 21px; line-height: 1.1; } .big .plaque h3 { font-size: 27px; } .plaque p { margin-top: 6px; font-size: 15px; line-height: 1.35; color: var(--ink2); }
 .medal { position: absolute; inset: 20%; border-radius: 50%; background: #f3bf4d; }

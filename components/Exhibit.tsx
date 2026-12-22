@@ -29,7 +29,7 @@ export default function Exhibit({ item, big = false, row = false }: { item: E; b
 
   return (
     <div id={item.id} className={`case-wrap${big ? " big" : row ? " row" : ""}`} data-focus={item.id} data-guide={item.guide}>
-      <button ref={card} className={`case ${item.medal ?? ""}`} aria-label={`${item.title}${item.issuer ? `, ${item.issuer}` : ""}. Open certificate`} onPointerMove={tilt} onPointerLeave={rest} onClick={() => dlg.current?.showModal()}>
+      <button ref={card} className={`case ${item.medal ?? ""}`} aria-label={`${item.title}${item.issuer ? `, ${item.issuer}` : ""}. Open`} onPointerMove={tilt} onPointerLeave={rest} onClick={() => dlg.current?.showModal()}>
         <div className="case-pic">
           {item.image ? <Image src={item.image} alt="" fill sizes={big ? "(max-width: 800px) 92vw, 46vw" : "(max-width: 800px) 46vw, 24vw"} /> : <Medal tier={item.medal ?? "gold"} />}
         </div>
@@ -43,7 +43,7 @@ export default function Exhibit({ item, big = false, row = false }: { item: E; b
         <div className="viewer-in">
           <div className="viewer-pic">
             {item.image ? (
-              <Image src={item.image} alt={`${item.title} certificate`} fill sizes="90vw" />
+              <Image src={item.image} alt={item.title} fill sizes="90vw" />
             ) : (
               <Medal tier={item.medal ?? "gold"} />
             )}

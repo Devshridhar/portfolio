@@ -32,7 +32,9 @@ for p in city signs rim L0 L1 L2 L3 L4 P0 P1 P2 P3 P4; do blender -b --factory-s
 ```bash
 node art/pack.mjs bake
 ```
-The live parts (sky, rain, ring, camera) are in `world/`.
+`still.py` renders the picture on the presenter medal card.
+
+The live parts (sky, rain, ring, camera) are in `world/`; the opening where bots build the site is `world/build.ts`.
 
 ## Zari's voice
 Her fixed lines are in `content/lines.ts` and in each item's `guide` text. After changing one, record it (free Gemini quota is small, so rerun the next day if it stops):
